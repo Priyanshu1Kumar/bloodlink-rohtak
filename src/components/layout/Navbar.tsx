@@ -3,10 +3,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Droplets, Calendar, User, LayoutDashboard, MapPin, Menu, X } from "lucide-react";
+import { Droplets, Calendar, User, LayoutDashboard, MapPin, Menu, X, LogOut, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useUser, useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -19,6 +21,12 @@ const navItems = [
 export function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+
+  const handleSignOut = () => {
+    signOut(auth);
+  };
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -43,9 +51,25 @@ export function Navbar() {
               {item.name}
             </Link>
           ))}
-          <Button variant="default" className="bg-accent hover:bg-accent/90">
-            Sign Out
-          </Button>
+          
+          <div className="flex items-center gap-2">
+            <Link href="/admin">
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
+                <ShieldCheck className="h-4 w-4 mr-1" />
+                Admin
+              </Button>
+            </Link>
+            {user ? (
+              <Button onClick={handleSignOut} variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10">
+                <LogOut className="h-4 w-4 mr-1" />
+                Sign Out
+              </Button>
+            ) : (
+              <Button asChild variant="default" className="bg-accent hover:bg-accent/90">
+                <Link href="/login">Sign In</Link>
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Mobile menu toggle */}
@@ -71,9 +95,20 @@ export function Navbar() {
               {item.name}
             </Link>
           ))}
-          <Button variant="default" className="bg-accent w-full mt-2">
-            Sign Out
-          </Button>
+          <Link href="/admin" onClick={() => setIsOpen(false)} className="text-lg font-medium flex items-center gap-3 p-2 text-muted-foreground">
+            <ShieldCheck className="h-5 w-5" />
+            Admin Panel
+          </Link>
+          {user ? (
+            <Button onClick={() => { handleSignOut(); setIsOpen(false); }} variant="outline" className="w-full mt-2 border-accent text-accent">
+              <LogOut className="h-5 w-5 mr-2" />
+              Sign Out
+            </Button>
+          ) : (
+            <Button asChild variant="default" className="bg-accent w-full mt-2" onClick={() => setIsOpen(false)}>
+              <Link href="/login">Sign In</Link>
+            </Button>
+          )}
         </div>
       )}
     </nav>

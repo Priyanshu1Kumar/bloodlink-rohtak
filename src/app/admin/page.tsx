@@ -5,6 +5,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { UrgentAlertGenerator } from "@/components/alerts/UrgentAlertGenerator";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ShieldAlert, Users, Droplets, Activity, CheckCircle2, AlertTriangle } from "lucide-react";
 
 export default function AdminPage() {

@@ -1,20 +1,46 @@
+
+"use client";
+
 import { Navbar } from "@/components/layout/Navbar";
 import { BloodRequestCard } from "@/components/requests/BloodRequestCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Filter, Droplets } from "lucide-react";
+import { Search, Filter, Droplets, Loader2 } from "lucide-react";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, limit } from "firebase/firestore";
+import { formatDistanceToNow } from "date-fns";
 
 export default function RequestsPage() {
-  const requests = [
+  const db = useFirestore();
+  
+  const requestsQuery = useMemoFirebase(() => {
+    return query(
+      collection(db, "bloodRequests"),
+      orderBy("createdAt", "desc"),
+      limit(20)
+    );
+  }, [db]);
+
+  const { data: dbRequests, isLoading } = useCollection(requestsQuery);
+
+  // Fallback mock data if DB is empty for demo purposes
+  const mockRequests = [
     { id: "1", bankName: "AIIMS Delhi", bloodType: "O-", urgency: "Critical" as const, location: "Ansari Nagar, New Delhi", distance: "0.8 km", postedAt: "5 mins ago" },
     { id: "2", bankName: "Safdarjung Hospital", bloodType: "A+", urgency: "Urgent" as const, location: "New Delhi", distance: "2.2 km", postedAt: "28 mins ago" },
     { id: "3", bankName: "Apollo Hospital Delhi", bloodType: "B-", urgency: "Normal" as const, location: "Jasola Vihar, New Delhi", distance: "8.2 km", postedAt: "1 hour ago" },
-    { id: "4", bankName: "Max Healthcare", bloodType: "AB+", urgency: "Urgent" as const, location: "Saket, New Delhi", distance: "3.5 km", postedAt: "3 hours ago" },
-    { id: "5", bankName: "Ram Manohar Lohia Hospital", bloodType: "O+", urgency: "Critical" as const, location: "Connaught Place, New Delhi", distance: "4.7 km", postedAt: "15 mins ago" },
-    { id: "6", bankName: "Sir Ganga Ram Hospital", bloodType: "A-", urgency: "Normal" as const, location: "Old Rajinder Nagar, New Delhi", distance: "6.2 km", postedAt: "5 hours ago" },
-    { id: "7", bankName: "Indian Red Cross Society", bloodType: "O-", urgency: "Critical" as const, location: "Golf Links, New Delhi", distance: "2.5 km", postedAt: "10 mins ago" },
-    { id: "8", bankName: "Fortis Escorts", bloodType: "B+", urgency: "Urgent" as const, location: "Okhla, New Delhi", distance: "5.9 km", postedAt: "1 hour ago" },
   ];
+
+  const displayRequests = dbRequests && dbRequests.length > 0 
+    ? dbRequests.map(req => ({
+        id: req.id,
+        bankName: "Verified Medical Center",
+        bloodType: req.requestedBloodType + (req.requestedRhFactor === 'positive' ? '+' : '-'),
+        urgency: (req.urgencyLevel.charAt(0).toUpperCase() + req.urgencyLevel.slice(1)) as any,
+        location: "New Delhi",
+        distance: "Local",
+        postedAt: req.createdAt ? formatDistanceToNow(new Date(req.createdAt)) + " ago" : "Just now"
+      }))
+    : mockRequests;
 
   return (
     <div className="min-h-screen bg-background">
@@ -25,7 +51,7 @@ export default function RequestsPage() {
             <h1 className="text-3xl font-bold text-primary font-headline">Latest Blood Requests</h1>
             <p className="text-muted-foreground mt-1">Live updates from New Delhi medical centers (2026).</p>
           </div>
-          <div className="flex w-full md:w-auto gap-2">
+          <div className="flex w-full md:auto gap-2">
             <div className="relative flex-1 md:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search area or hospital..." className="pl-10" />
@@ -37,13 +63,19 @@ export default function RequestsPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {requests.map((req) => (
-            <BloodRequestCard key={req.id} {...req} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <Loader2 className="animate-spin h-8 w-8 text-primary" />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayRequests.map((req) => (
+              <BloodRequestCard key={req.id} {...req} />
+            ))}
+          </div>
+        )}
 
-        {requests.length === 0 && (
+        {!isLoading && displayRequests.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="p-6 rounded-full bg-muted mb-4">
               <Droplets className="h-12 w-12 text-muted-foreground" />

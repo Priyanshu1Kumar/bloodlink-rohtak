@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -7,15 +8,6 @@ service cloud.firestore {
      * This ruleset implements a multi-tenant security model for a blood donation ecosystem. 
      * It distinguishes between two primary user types: Donors and Blood Banks. 
      * Security is enforced through strict path-based ownership and denormalized identity fields.
-     *
-     * DATA STRUCTURE
-     * - /userProfiles/{uid}: Base identity for all accounts.
-     * - /donors/{uid}: Extended profiles for donation-eligible individuals.
-     * - /bloodBanks/{uid}: Extended profiles for medical organizations.
-     * - /bloodRequests/{id}: Publicly visible requests created by Blood Banks.
-     * - /appointments/{id}: Shared documents between a specific Donor and Blood Bank.
-     * - /donations/{id}: Historical records, primarily managed by Blood Banks.
-     * - /bloodBanks/{uid}/bloodStock/{id}: Sub-inventory strictly private to the organization.
      */
 
     // --- HELPER FUNCTIONS ---
@@ -60,10 +52,10 @@ service cloud.firestore {
 
     /**
      * @description Blood Bank organizational details. 
-     * Public read allowed for discovery; writes restricted to owner.
+     * Public read allowed for discovery (critical for life-saving search).
      */
     match /bloodBanks/{bloodBankId} {
-      allow get, list: if true; // Allow public discovery of hospitals
+      allow get, list: if true; // Public discovery allowed
       allow create: if isOwner(bloodBankId) && request.resource.data.id == bloodBankId;
       allow update: if isExistingOwner(bloodBankId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(bloodBankId);
@@ -80,7 +72,7 @@ service cloud.firestore {
      * @description Publicly visible blood requests. Read by any user; written by owner bank.
      */
     match /bloodRequests/{bloodRequestId} {
-      allow get, list: if true; // Allow public visibility of urgent needs
+      allow get, list: if true; // Critical for public visibility
       allow create: if isSignedIn() && request.resource.data.bloodBankId == request.auth.uid;
       allow update: if resource != null && isDocumentOwner(resource.data.bloodBankId) && request.resource.data.bloodBankId == resource.data.bloodBankId;
       allow delete: if resource != null && isDocumentOwner(resource.data.bloodBankId);

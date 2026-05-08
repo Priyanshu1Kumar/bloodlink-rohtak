@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { 
   ShieldAlert, Users, Hospital, Loader2, Trash2,
-  Lock, PlusCircle, Activity, AlertTriangle, Database, MapPin, Building2
+  Lock, PlusCircle, Activity, AlertTriangle, Database, MapPin, Building2,
+  Navigation
 } from "lucide-react";
 import {
   Dialog,

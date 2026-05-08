@@ -1,20 +1,33 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { DonorOverview } from "@/components/dashboard/DonorOverview";
 import { BloodRequestCard } from "@/components/requests/BloodRequestCard";
 import { UrgentAlertGenerator } from "@/components/alerts/UrgentAlertGenerator";
 import { Toaster } from "@/components/ui/toaster";
 import { Button } from "@/components/ui/button";
-import { MapPin, Search, Loader2, Lock, Droplets } from "lucide-react";
+import { MapPin, Search, Loader2, Lock, Droplets, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, query, limit, doc } from "firebase/firestore";
 
+const GREETING_TEMPLATES = [
+  "Ram Ram, {name}!",
+  "Welcome back, Hero {name}!",
+  "The Rohtak community is glad to see you, {name}!",
+  "Ready to save another life today, {name}?",
+  "Jai Haryana, {name}! Your spirit is inspiring.",
+  "Good to see you again, {name}!",
+  "A true life-saver has arrived. Welcome, {name}.",
+  "Your contribution makes Rohtak stronger, {name}."
+];
+
 export default function Dashboard() {
   const { user, isUserLoading } = useUser();
   const db = useFirestore();
+  const [greeting, setGreeting] = useState("");
 
   const profileRef = useMemoFirebase(() => user ? doc(db, "userProfiles", user.uid) : null, [db, user]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
@@ -27,6 +40,18 @@ export default function Dashboard() {
 
   const requestsQuery = useMemoFirebase(() => query(collection(db, "bloodRequests"), limit(4)), [db]);
   const { data: activeRequests, isLoading: isLoadingRequests } = useCollection(requestsQuery);
+
+  const displayName = profile?.userType === 'donor' 
+    ? donorData?.firstName || "Donor" 
+    : bankData?.organizationName || "Medical Partner";
+
+  useEffect(() => {
+    if (displayName) {
+      const randomIndex = Math.floor(Math.random() * GREETING_TEMPLATES.length);
+      const template = GREETING_TEMPLATES[randomIndex];
+      setGreeting(template.replace("{name}", displayName));
+    }
+  }, [displayName]);
 
   if (isUserLoading || isProfileLoading) {
     return (
@@ -56,17 +81,19 @@ export default function Dashboard() {
     );
   }
 
-  const displayName = profile?.userType === 'donor' 
-    ? donorData?.firstName || "Donor" 
-    : bankData?.organizationName || "Medical Partner";
-
   return (
     <div className="min-h-screen flex flex-col pb-12 bg-primary/5">
       <Navbar />
       <main className="flex-1 container mx-auto px-4 py-8">
         <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-primary font-headline italic">Ram Ram, {displayName}!</h1>
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-accent">
+              <Sparkles className="h-5 w-5 fill-accent/20" />
+              <span className="text-xs font-bold uppercase tracking-widest">Regional Network Active</span>
+            </div>
+            <h1 className="text-3xl font-bold text-primary font-headline italic">
+              {greeting || "Loading your dashboard..."}
+            </h1>
             <div className="flex items-center gap-1.5 text-muted-foreground mt-1">
               <MapPin className="h-4 w-4 text-accent" />
               <span className="text-sm font-medium">

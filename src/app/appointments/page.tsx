@@ -1,12 +1,11 @@
-
 "use client";
 
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, orderBy } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
+import { collection, query, where, orderBy, doc } from "firebase/firestore";
 import { Calendar, Clock, Hospital, Loader2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
@@ -15,16 +14,28 @@ export default function AppointmentsPage() {
   const { user } = useUser();
   const db = useFirestore();
 
+  // Fetch the user's profile to determine their role (donor or blood_bank)
+  const profileRef = useMemoFirebase(() => user ? doc(db, "userProfiles", user.uid) : null, [db, user]);
+  const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
+
+  // Memoize the query to ensure it only updates when the user profile or database changes
   const appointmentsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !profile) return null;
+    
+    // Determine the query field based on the user's role (donors see their donations, banks see their arrivals)
+    const field = profile.userType === 'donor' ? 'donorId' : 'bloodBankId';
+    
     return query(
       collection(db, "appointments"),
-      where("donorId", "==", user.uid),
+      where(field, "==", user.uid),
       orderBy("appointmentDateTime", "desc")
     );
-  }, [user, db]);
+  }, [user, profile, db]);
 
-  const { data: appointments, isLoading } = useCollection(appointmentsQuery);
+  const { data: appointments, isLoading: isAppointmentsLoading } = useCollection(appointmentsQuery);
+
+  // Centralized loading state
+  const isLoading = isProfileLoading || (user && !profile) || isAppointmentsLoading;
 
   return (
     <div className="min-h-screen bg-background">
@@ -35,9 +46,11 @@ export default function AppointmentsPage() {
             <h1 className="text-3xl font-bold text-primary font-headline">Donation Appointments</h1>
             <p className="text-muted-foreground">Manage your scheduled life-saving events in Rohtak, Haryana.</p>
           </div>
-          <Button asChild className="bg-accent">
-            <Link href="/centers">Schedule New Appointment</Link>
-          </Button>
+          {profile?.userType === 'donor' && (
+            <Button asChild className="bg-accent">
+              <Link href="/centers">Schedule New Appointment</Link>
+            </Button>
+          )}
         </header>
 
         {isLoading ? (
@@ -86,10 +99,16 @@ export default function AppointmentsPage() {
               <Calendar className="h-12 w-12 text-muted-foreground" />
             </div>
             <h2 className="text-2xl font-bold text-muted-foreground">No appointments scheduled</h2>
-            <p className="text-muted-foreground max-w-xs">You haven't scheduled any donations yet. Find a center in Rohtak to start saving lives.</p>
-            <Button asChild variant="outline" className="border-primary text-primary">
-              <Link href="/centers">Find Donation Centers</Link>
-            </Button>
+            <p className="text-muted-foreground max-w-xs">
+              {profile?.userType === 'donor' 
+                ? "You haven't scheduled any donations yet. Find a center in Rohtak to start saving lives." 
+                : "No donation appointments have been scheduled at your facility yet."}
+            </p>
+            {profile?.userType === 'donor' && (
+              <Button asChild variant="outline" className="border-primary text-primary">
+                <Link href="/centers">Find Donation Centers</Link>
+              </Button>
+            )}
           </div>
         )}
       </main>

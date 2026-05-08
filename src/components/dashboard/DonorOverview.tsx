@@ -43,7 +43,7 @@ export function DonorOverview() {
               Nearly Eligible
             </Badge>
           </div>
-        </Header>
+        </CardHeader>
         <CardContent className="space-y-4">
           <Progress value={nextEligibility} className="h-3" />
           <div className="flex justify-between text-sm text-muted-foreground">

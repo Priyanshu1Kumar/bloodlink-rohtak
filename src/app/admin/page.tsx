@@ -44,7 +44,6 @@ export default function AdminPage() {
   const db = useFirestore();
   const { toast } = useToast();
 
-  // Memoized queries that only run if a user is authenticated to prevent permission errors
   const hospitalsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(collection(db, "bloodBanks"));
@@ -65,7 +64,7 @@ export default function AdminPage() {
     { label: "Regional Safety", value: "98%", icon: Activity, color: "text-green-600" },
   ];
 
-  const handleAddHospital = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleAddHospital = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsAdding(true);
     const formData = new FormData(e.currentTarget);
@@ -77,33 +76,38 @@ export default function AdminPage() {
       country: "India",
       phoneNumber: formData.get("phone"),
       licenseNumber: formData.get("license"),
-      operatingHours: formData.get("hours"),
       isApproved: true,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
-    addDoc(collection(db, "bloodBanks"), newHospital)
-      .then(() => {
-        toast({ title: "Hospital Added", description: `${newHospital.organizationName} is now in the network.` });
-        setOpen(false);
-      })
-      .catch((err) => {
-        toast({ title: "Error", description: err.message, variant: "destructive" });
-      })
-      .finally(() => setIsAdding(false));
+    try {
+      await addDoc(collection(db, "bloodBanks"), newHospital);
+      toast({ title: "Hospital Added", description: `${newHospital.organizationName} is now in the network.` });
+      setOpen(false);
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsAdding(false);
+    }
   };
 
-  const handleApproveHospital = (hospitalId: string) => {
-    updateDoc(doc(db, "bloodBanks", hospitalId), { isApproved: true, updatedAt: new Date().toISOString() })
-      .then(() => toast({ title: "Approved", description: "Hospital access granted." }))
-      .catch((err) => toast({ title: "Error", description: err.message, variant: "destructive" }));
+  const handleApproveHospital = async (hospitalId: string) => {
+    try {
+      await updateDoc(doc(db, "bloodBanks", hospitalId), { isApproved: true, updatedAt: new Date().toISOString() });
+      toast({ title: "Approved", description: "Hospital access granted." });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
   };
 
-  const handleDeleteEntry = (coll: string, id: string) => {
-    deleteDoc(doc(db, coll, id))
-      .then(() => toast({ title: "Deleted", description: "Entry removed from system." }))
-      .catch((err) => toast({ title: "Error", description: err.message, variant: "destructive" }));
+  const handleDeleteEntry = async (coll: string, id: string) => {
+    try {
+      await deleteDoc(doc(db, coll, id));
+      toast({ title: "Deleted", description: "Entry removed from system." });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
   };
 
   if (isUserLoading) {
@@ -182,10 +186,6 @@ export default function AdminPage() {
                         <Input id="phone" name="phone" placeholder="011-XXXXXXXX" required />
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="hours">Operating Hours</Label>
-                      <Input id="hours" name="hours" placeholder="e.g. 24/7" />
-                    </div>
                   </div>
                   <DialogFooter>
                     <Button type="submit" disabled={isAdding} className="w-full">
@@ -196,10 +196,6 @@ export default function AdminPage() {
                 </form>
               </DialogContent>
             </Dialog>
-            <Button variant="outline" className="border-primary text-primary">
-              <Settings className="mr-2 h-4 w-4" />
-              Settings
-            </Button>
           </div>
         </header>
 
@@ -222,30 +218,6 @@ export default function AdminPage() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           <div className="lg:col-span-1 space-y-6">
             <UrgentAlertGenerator />
-            
-            <Card className="border-none shadow-lg bg-primary text-primary-foreground">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Database className="h-5 w-5" />
-                  <CardTitle>System Health</CardTitle>
-                </div>
-                <CardDescription className="text-primary-foreground/80">Firestore Integrity: 100%</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4 pt-4">
-                <div className="flex justify-between items-center text-sm border-b border-white/10 pb-2">
-                  <span>Security Layer</span>
-                  <Badge className="bg-green-500 border-none">Active</Badge>
-                </div>
-                <div className="flex justify-between items-center text-sm border-b border-white/10 pb-2">
-                  <span>GenAI Core</span>
-                  <Badge className="bg-green-500 border-none">Online</Badge>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span>Backup Logs</span>
-                  <Badge className="bg-blue-500 border-none">Syncing</Badge>
-                </div>
-              </CardContent>
-            </Card>
           </div>
 
           <div className="lg:col-span-3">
@@ -253,16 +225,13 @@ export default function AdminPage() {
               <TabsList className="bg-muted p-1 rounded-xl w-fit">
                 <TabsTrigger value="hospitals" className="rounded-lg px-6">Hospitals</TabsTrigger>
                 <TabsTrigger value="donors" className="rounded-lg px-6">Donors</TabsTrigger>
-                <TabsTrigger value="shortages" className="rounded-lg px-6">Live Stock</TabsTrigger>
               </TabsList>
               
               <TabsContent value="hospitals" className="mt-6">
                 <Card className="border-none shadow-lg bg-white">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                    <div>
-                      <CardTitle>Medical Center Registry</CardTitle>
-                      <CardDescription>Verify and manage verified hospital nodes.</CardDescription>
-                    </div>
+                  <CardHeader>
+                    <CardTitle>Medical Center Registry</CardTitle>
+                    <CardDescription>Verify and manage verified hospital nodes.</CardDescription>
                   </CardHeader>
                   <CardContent>
                     {isLoadingHospitals ? (
@@ -279,7 +248,7 @@ export default function AdminPage() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {hospitals?.map((h) => (
+                          {hospitals.map((h) => (
                             <TableRow key={h.id}>
                               <TableCell className="font-bold">{h.organizationName}</TableCell>
                               <TableCell>{h.city}, {h.state}</TableCell>
@@ -326,12 +295,11 @@ export default function AdminPage() {
                             <TableHead>Name</TableHead>
                             <TableHead>Blood Type</TableHead>
                             <TableHead>Eligibility</TableHead>
-                            <TableHead>Alerts</TableHead>
                             <TableHead className="text-right">Action</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {donors?.map((d) => (
+                          {donors.map((d) => (
                             <TableRow key={d.id}>
                               <TableCell className="font-bold">{d.firstName} {d.lastName}</TableCell>
                               <TableCell>
@@ -343,9 +311,6 @@ export default function AdminPage() {
                                 <span className={d.eligibilityStatus === 'eligible' ? 'text-green-600 font-medium' : 'text-red-500 font-medium'}>
                                   {d.eligibilityStatus}
                                 </span>
-                              </TableCell>
-                              <TableCell>
-                                {d.isAvailableForAlerts ? <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100">Opt-in</Badge> : <Badge variant="secondary">Opt-out</Badge>}
                               </TableCell>
                               <TableCell className="text-right">
                                 <Button size="sm" variant="ghost" className="text-red-500 h-8 hover:bg-red-50" onClick={() => handleDeleteEntry("donors", d.id)}>
@@ -359,39 +324,6 @@ export default function AdminPage() {
                     ) : (
                       <div className="py-20 text-center text-muted-foreground">No donors in the network.</div>
                     )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="shortages" className="mt-6">
-                <Card className="border-none shadow-lg bg-white">
-                  <CardHeader>
-                    <CardTitle>Critical Inventory Map</CardTitle>
-                    <CardDescription>Live regional data (AIIMS, Apollo, Red Cross).</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {[
-                      { type: "O-", bank: "AIIMS Delhi", level: "12%", status: "Critical", trend: "down" },
-                      { type: "AB+", bank: "Apollo Saket", level: "18%", status: "Urgent", trend: "stable" },
-                      { type: "B-", bank: "Fortis Okhla", level: "22%", status: "Monitor", trend: "up" },
-                    ].map((s) => (
-                      <div key={s.bank} className="flex items-center justify-between p-4 border rounded-xl hover:bg-muted/30 transition-colors">
-                        <div className="flex items-center gap-4">
-                          <div className={`p-3 rounded-full ${s.status === 'Critical' ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-600'} font-bold w-12 text-center shadow-sm`}>
-                            {s.type}
-                          </div>
-                          <div>
-                            <p className="font-bold">{s.bank}</p>
-                            <p className="text-xs text-muted-foreground">Current Stock: {s.level}</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <Badge variant={s.status === 'Critical' ? 'destructive' : 'default'} className="font-bold">
-                            {s.status}
-                          </Badge>
-                        </div>
-                      </div>
-                    ))}
                   </CardContent>
                 </Card>
               </TabsContent>

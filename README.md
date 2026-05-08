@@ -11,11 +11,20 @@ Follow these exact steps in your terminal to host your code on GitHub:
    git commit -m "Initial commit: Rohtak Life-Saving Network"
    git branch -M main
    git remote add origin https://github.com/Priyanshu1Kumar/bloodlink-rohtak.git
+   ```
+
+3. **If you get a "git pull" recommendation**, run this:
+   ```bash
+   git pull origin main --rebase
+   ```
+
+4. **Final Push**:
+   ```bash
    git push -u origin main
    ```
 
 ## 🛠 Troubleshooting: "Repository not found"
-If you see the error `fatal: repository ... not found`, it's because the remote URL might be mismatched. Fix it with this command:
+If you see the error `fatal: repository ... not found`, fix it with this command:
 ```bash
 git remote set-url origin https://github.com/Priyanshu1Kumar/bloodlink-rohtak.git
 git push -u origin main

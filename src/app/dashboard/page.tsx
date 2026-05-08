@@ -15,8 +15,8 @@ export default function Dashboard() {
       bloodType: "O-",
       urgency: "Critical" as const,
       location: "MG Road, Bengaluru",
-      distance: "1.2 km",
-      postedAt: "2 hours ago"
+      distance: "0.8 km",
+      postedAt: "12 mins ago"
     },
     {
       id: "2",
@@ -24,8 +24,8 @@ export default function Dashboard() {
       bloodType: "A+",
       urgency: "Urgent" as const,
       location: "Bannerghatta Road, Bengaluru",
-      distance: "4.5 km",
-      postedAt: "5 hours ago"
+      distance: "3.2 km",
+      postedAt: "45 mins ago"
     },
     {
       id: "3",
@@ -33,8 +33,8 @@ export default function Dashboard() {
       bloodType: "B-",
       urgency: "Normal" as const,
       location: "Cunningham Road, Bengaluru",
-      distance: "6.8 km",
-      postedAt: "1 day ago"
+      distance: "5.1 km",
+      postedAt: "2 hours ago"
     }
   ];
 
@@ -61,14 +61,14 @@ export default function Dashboard() {
           <div className="lg:col-span-2 space-y-8">
             <section>
               <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-                Your Progress
+                Your Progress (2025)
               </h2>
               <DonorOverview />
             </section>
 
             <section>
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-bold">Nearby Urgent Needs</h2>
+                <h2 className="text-xl font-bold">Latest Urgent Needs</h2>
                 <Link href="/requests" className="text-sm font-bold text-accent hover:underline">
                   View all
                 </Link>

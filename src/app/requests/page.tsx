@@ -6,12 +6,14 @@ import { Search, Filter, Droplets } from "lucide-react";
 
 export default function RequestsPage() {
   const requests = [
-    { id: "1", bankName: "Indian Red Cross Society", bloodType: "O-", urgency: "Critical" as const, location: "MG Road, Bengaluru", distance: "1.2 km", postedAt: "2 hours ago" },
-    { id: "2", bankName: "Apollo Hospitals", bloodType: "A+", urgency: "Urgent" as const, location: "Bannerghatta Road, Bengaluru", distance: "4.5 km", postedAt: "5 hours ago" },
-    { id: "3", bankName: "AIIMS Delhi", bloodType: "B-", urgency: "Normal" as const, location: "Ansari Nagar, New Delhi", distance: "8.2 km", postedAt: "1 day ago" },
-    { id: "4", bankName: "Max Healthcare", bloodType: "AB+", urgency: "Urgent" as const, location: "Saket, New Delhi", distance: "3.5 km", postedAt: "12 hours ago" },
-    { id: "5", bankName: "Nanavati Max Hospital", bloodType: "O+", urgency: "Critical" as const, location: "Vile Parle, Mumbai", distance: "6.7 km", postedAt: "1 hour ago" },
-    { id: "6", bankName: "Tata Memorial Hospital", bloodType: "A-", urgency: "Normal" as const, location: "Parel, Mumbai", distance: "4.2 km", postedAt: "2 days ago" },
+    { id: "1", bankName: "Indian Red Cross Society", bloodType: "O-", urgency: "Critical" as const, location: "MG Road, Bengaluru", distance: "0.8 km", postedAt: "12 mins ago" },
+    { id: "2", bankName: "Apollo Hospitals", bloodType: "A+", urgency: "Urgent" as const, location: "Bannerghatta Road, Bengaluru", distance: "3.2 km", postedAt: "45 mins ago" },
+    { id: "3", bankName: "AIIMS Delhi", bloodType: "B-", urgency: "Normal" as const, location: "Ansari Nagar, New Delhi", distance: "8.2 km", postedAt: "1 hour ago" },
+    { id: "4", bankName: "Max Healthcare", bloodType: "AB+", urgency: "Urgent" as const, location: "Saket, New Delhi", distance: "3.5 km", postedAt: "3 hours ago" },
+    { id: "5", bankName: "Nanavati Max Hospital", bloodType: "O+", urgency: "Critical" as const, location: "Vile Parle, Mumbai", distance: "6.7 km", postedAt: "25 mins ago" },
+    { id: "6", bankName: "Tata Memorial Hospital", bloodType: "A-", urgency: "Normal" as const, location: "Parel, Mumbai", distance: "4.2 km", postedAt: "5 hours ago" },
+    { id: "7", bankName: "Manipal Hospital", bloodType: "O-", urgency: "Critical" as const, location: "Old Airport Road, Bengaluru", distance: "2.5 km", postedAt: "18 mins ago" },
+    { id: "8", bankName: "St. John's Medical College", bloodType: "B+", urgency: "Urgent" as const, location: "Koramangala, Bengaluru", distance: "1.9 km", postedAt: "1 hour ago" },
   ];
 
   return (
@@ -20,8 +22,8 @@ export default function RequestsPage() {
       <main className="container mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
           <div>
-            <h1 className="text-3xl font-bold text-primary font-headline">Active Blood Requests</h1>
-            <p className="text-muted-foreground mt-1">Real-time needs from major hospitals across India.</p>
+            <h1 className="text-3xl font-bold text-primary font-headline">Latest Blood Requests</h1>
+            <p className="text-muted-foreground mt-1">Live updates from partner medical centers (2025).</p>
           </div>
           <div className="flex w-full md:w-auto gap-2">
             <div className="relative flex-1 md:w-64">

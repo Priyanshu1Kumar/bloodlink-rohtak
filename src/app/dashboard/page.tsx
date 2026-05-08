@@ -1,42 +1,45 @@
+
+"use client";
+
 import { Navbar } from "@/components/layout/Navbar";
 import { DonorOverview } from "@/components/dashboard/DonorOverview";
 import { BloodRequestCard } from "@/components/requests/BloodRequestCard";
 import { UrgentAlertGenerator } from "@/components/alerts/UrgentAlertGenerator";
 import { Toaster } from "@/components/ui/toaster";
 import { Button } from "@/components/ui/button";
-import { MapPin, Search } from "lucide-react";
+import { MapPin, Search, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
+import { collection, query, limit, doc } from "firebase/firestore";
 
 export default function Dashboard() {
-  const activeRequests = [
-    {
-      id: "1",
-      bankName: "AIIMS Blood Center",
-      bloodType: "O-",
-      urgency: "Critical" as const,
-      location: "Ansari Nagar, New Delhi",
-      distance: "1.2 km",
-      postedAt: "5 mins ago"
-    },
-    {
-      id: "2",
-      bankName: "Safdarjung Hospital",
-      bloodType: "A+",
-      urgency: "Urgent" as const,
-      location: "Safdarjung Enclave, New Delhi",
-      distance: "2.5 km",
-      postedAt: "32 mins ago"
-    },
-    {
-      id: "3",
-      bankName: "Max Super Speciality",
-      bloodType: "B-",
-      urgency: "Normal" as const,
-      location: "Saket, New Delhi",
-      distance: "4.8 km",
-      postedAt: "1 hour ago"
-    }
-  ];
+  const { user, isUserLoading } = useUser();
+  const db = useFirestore();
+
+  // Fetch real profile data to replace dummy name
+  const profileRef = useMemoFirebase(() => user ? doc(db, "userProfiles", user.uid) : null, [db, user]);
+  const { data: profile } = useDoc(profileRef);
+
+  const donorRef = useMemoFirebase(() => user && profile?.userType === 'donor' ? doc(db, "donors", user.uid) : null, [db, user, profile]);
+  const { data: donorData } = useDoc(donorRef);
+
+  const bankRef = useMemoFirebase(() => user && profile?.userType === 'blood_bank' ? doc(db, "bloodBanks", user.uid) : null, [db, user, profile]);
+  const { data: bankData } = useDoc(bankRef);
+
+  const requestsQuery = useMemoFirebase(() => query(collection(db, "bloodRequests"), limit(4)), [db]);
+  const { data: activeRequests, isLoading: isLoadingRequests } = useCollection(requestsQuery);
+
+  const displayName = profile?.userType === 'donor' 
+    ? donorData?.firstName || "Donor" 
+    : bankData?.organizationName || "Medical Partner";
+
+  if (isUserLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="animate-spin h-8 w-8 text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col pb-12">
@@ -44,24 +47,28 @@ export default function Dashboard() {
       <main className="flex-1 container mx-auto px-4 py-8">
         <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-primary font-headline">Namaste, Priyanshu!</h1>
+            <h1 className="text-3xl font-bold text-primary font-headline">Namaste, {displayName}!</h1>
             <div className="flex items-center gap-1.5 text-muted-foreground mt-1">
               <MapPin className="h-4 w-4" />
-              <span className="text-sm">New Delhi, Delhi • O+ Blood Type</span>
+              <span className="text-sm">
+                {donorData?.city || bankData?.city || "New Delhi"}, India • 
+                {profile?.userType === 'donor' ? ` ${donorData?.bloodType || 'O'}${donorData?.rhFactor === 'positive' ? '+' : '-'} Blood Type` : " Accredited Center"}
+              </span>
             </div>
           </div>
-          <Button variant="outline" className="border-primary text-primary font-bold">
-            <Search className="mr-2 h-4 w-4" />
-            Find Donation Centers
+          <Button asChild variant="outline" className="border-primary text-primary font-bold">
+            <Link href="/centers">
+              <Search className="mr-2 h-4 w-4" />
+              Find Donation Centers
+            </Link>
           </Button>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Column */}
           <div className="lg:col-span-2 space-y-8">
             <section>
               <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-                Your Progress (2026)
+                Network Status (2026)
               </h2>
               <DonorOverview />
             </section>
@@ -73,15 +80,32 @@ export default function Dashboard() {
                   View all
                 </Link>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {activeRequests.map((req) => (
-                  <BloodRequestCard key={req.id} {...req} />
-                ))}
-              </div>
+              
+              {isLoadingRequests ? (
+                <div className="flex justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
+              ) : activeRequests && activeRequests.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {activeRequests.map((req) => (
+                    <BloodRequestCard 
+                      key={req.id} 
+                      id={req.id}
+                      bankName="Verified Center"
+                      bloodType={`${req.requestedBloodType}${req.requestedRhFactor === 'positive' ? '+' : '-'}`}
+                      urgency={req.urgencyLevel as any}
+                      location="New Delhi"
+                      distance="Nearby"
+                      postedAt="Recently"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="p-12 text-center bg-white rounded-xl border border-dashed border-muted-foreground/20">
+                  <p className="text-muted-foreground italic">No critical requests at this moment. Thank you for staying alert.</p>
+                </div>
+              )}
             </section>
           </div>
 
-          {/* Sidebar Column */}
           <div className="space-y-8">
             <section>
               <h2 className="text-xl font-bold mb-4">Administrator Tools</h2>
@@ -96,7 +120,6 @@ export default function Dashboard() {
               <Button variant="secondary" className="w-full bg-white text-primary font-bold hover:bg-white/90">
                 Invite Friends
               </Button>
-              {/* Decorative circle */}
               <div className="absolute -bottom-4 -right-4 w-20 h-20 bg-white/10 rounded-full" />
             </section>
           </div>

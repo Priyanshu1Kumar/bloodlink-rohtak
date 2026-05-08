@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -6,12 +7,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sparkles, Megaphone, Loader2 } from "lucide-react";
+import { Sparkles, Megaphone, Loader2, Send } from "lucide-react";
 import { generateCriticalBloodShortageAlert } from "@/ai/flows/critical-blood-shortage-alert-generation";
 import { useToast } from "@/hooks/use-toast";
 
 export function UrgentAlertGenerator() {
   const [loading, setLoading] = useState(false);
+  const [isDispatching, setIsDispatching] = useState(false);
   const [result, setResult] = useState("");
   const { toast } = useToast();
 
@@ -25,13 +27,13 @@ export function UrgentAlertGenerator() {
         donorName: formData.get("donorName") as string,
         bloodType: formData.get("bloodType") as string,
         urgencyLevel: formData.get("urgency") as string,
-        bloodBankName: "Apollo Blood Center",
+        bloodBankName: "Regional Blood Center",
         callToAction: "Please visit the nearest center or schedule a pickup today."
       });
       setResult(output.alertMessage);
       toast({
-        title: "Alert Generated",
-        description: "The urgent notification message has been prepared.",
+        title: "Alert Prepared",
+        description: "AI has drafted the urgent notification.",
       });
     } catch (error) {
       toast({
@@ -42,6 +44,19 @@ export function UrgentAlertGenerator() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleDispatch = () => {
+    setIsDispatching(true);
+    // Simulate real SMS/Email dispatch
+    setTimeout(() => {
+      toast({
+        title: "Alert Dispatched",
+        description: "Notification sent to regional donor network via SMS & Email.",
+      });
+      setIsDispatching(false);
+      setResult("");
+    }, 1500);
   };
 
   return (
@@ -59,12 +74,12 @@ export function UrgentAlertGenerator() {
         <form onSubmit={handleGenerate} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="donorName">Target Donor</Label>
-              <Input id="donorName" name="donorName" placeholder="e.g. Rahul Sharma" required />
+              <Label htmlFor="donorName">Target Area/Name</Label>
+              <Input id="donorName" name="donorName" placeholder="e.g. South Delhi" required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="bloodType">Blood Type</Label>
-              <Select name="bloodType" defaultValue="O+">
+              <Select name="bloodType" defaultValue="O-">
                 <SelectTrigger>
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
@@ -91,7 +106,7 @@ export function UrgentAlertGenerator() {
           </div>
           <Button type="submit" className="w-full bg-accent hover:bg-accent/90" disabled={loading}>
             {loading ? <Loader2 className="animate-spin mr-2" /> : <Megaphone className="mr-2 h-4 w-4" />}
-            Generate Urgent Alert
+            Draft AI Alert
           </Button>
         </form>
 
@@ -99,8 +114,13 @@ export function UrgentAlertGenerator() {
           <div className="mt-6 p-4 bg-white rounded-lg border border-accent/20 animate-in fade-in slide-in-from-bottom-2">
             <h4 className="text-xs font-bold text-accent uppercase tracking-widest mb-2">Message Preview</h4>
             <p className="text-sm italic text-muted-foreground leading-relaxed">"{result}"</p>
-            <Button variant="outline" size="sm" className="mt-4 w-full text-xs font-bold">
-              Dispatch Notification
+            <Button 
+              onClick={handleDispatch}
+              disabled={isDispatching}
+              className="mt-4 w-full bg-primary font-bold text-xs"
+            >
+              {isDispatching ? <Loader2 className="animate-spin mr-2 h-3 w-3" /> : <Send className="mr-2 h-3 w-3" />}
+              Dispatch Now
             </Button>
           </div>
         )}

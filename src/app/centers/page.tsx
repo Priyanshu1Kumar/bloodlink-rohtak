@@ -1,12 +1,14 @@
+
 "use client";
 
+import { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, limit } from "firebase/firestore";
-import { MapPin, Search, Phone, Star, Hospital, Loader2, Info, Globe, Clock, ShieldCheck } from "lucide-react";
+import { MapPin, Search, Phone, Star, Hospital, Loader2, Info, Globe, Clock, ShieldCheck, Calendar as CalendarIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -15,17 +17,54 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
+import { Calendar } from "@/components/ui/calendar";
+import { useToast } from "@/hooks/use-toast";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { useRouter } from "next/navigation";
 
 export default function CentersPage() {
   const db = useFirestore();
+  const { user } = useUser();
+  const { toast } = useToast();
+  const router = useRouter();
+  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [bookingCenter, setBookingCenter] = useState<any>(null);
+
   const centersQuery = useMemoFirebase(() => query(collection(db, "bloodBanks"), limit(10)), [db]);
   const { data: centers, isLoading } = useCollection(centersQuery);
 
-  // Fallback mock data for visual demo if DB is empty
+  const handleBookSlot = (center: any) => {
+    if (!user) {
+      toast({ title: "Auth Required", description: "Please sign in to schedule an appointment.", variant: "destructive" });
+      router.push("/login");
+      return;
+    }
+
+    if (!date) return;
+
+    const appointmentData = {
+      donorId: user.uid,
+      bloodBankId: center.id,
+      appointmentDateTime: date.toISOString(),
+      status: "scheduled",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    addDocumentNonBlocking(collection(db, "appointments"), appointmentData);
+    
+    toast({
+      title: "Appointment Requested",
+      description: `Scheduled for ${center.organizationName} on ${date.toLocaleDateString()}.`,
+    });
+    setBookingCenter(null);
+  };
+
   const mockCenters = [
     { 
-      id: "c1", 
+      id: "mock1", 
       organizationName: "AIIMS Delhi Blood Center", 
       city: "New Delhi", 
       state: "Delhi", 
@@ -37,7 +76,7 @@ export default function CentersPage() {
       addressLine1: "Ansari Nagar East"
     },
     { 
-      id: "c2", 
+      id: "mock2", 
       organizationName: "Indian Red Cross Society", 
       city: "New Delhi", 
       state: "Delhi", 
@@ -47,19 +86,7 @@ export default function CentersPage() {
       websiteUrl: "https://www.indianredcross.org",
       licenseNumber: "IRCS-HQ-2026-99",
       addressLine1: "1, Red Cross Road"
-    },
-    { 
-      id: "c3", 
-      organizationName: "Apollo Hospitals Blood Bank", 
-      city: "New Delhi", 
-      state: "Delhi", 
-      isApproved: true, 
-      phone: "011-26925858",
-      operatingHours: "24/7 Open",
-      websiteUrl: "https://delhi.apollohospitals.com",
-      licenseNumber: "APO-DL-2026-442",
-      addressLine1: "Sarita Vihar, Mathura Rd"
-    },
+    }
   ];
 
   const displayCenters = centers && centers.length > 0 ? centers : mockCenters;
@@ -89,7 +116,7 @@ export default function CentersPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {displayCenters.map((center) => (
-              <Card key={center.id} className="border-none shadow-lg overflow-hidden flex flex-col sm:flex-row">
+              <Card key={center.id} className="border-none shadow-lg overflow-hidden flex flex-col sm:flex-row bg-white">
                 <div className="w-full sm:w-1/3 bg-primary/5 p-6 flex items-center justify-center">
                   <div className="bg-white p-4 rounded-2xl shadow-sm">
                     <Hospital className="h-12 w-12 text-primary" />
@@ -123,7 +150,32 @@ export default function CentersPage() {
                   </div>
 
                   <div className="flex gap-2 pt-2">
-                    <Button className="flex-1 bg-primary">Book Slot</Button>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button className="flex-1 bg-primary" onClick={() => setBookingCenter(center)}>Book Slot</Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>Schedule Donation</DialogTitle>
+                          <DialogDescription>Select a date to visit {center.organizationName}.</DialogDescription>
+                        </DialogHeader>
+                        <div className="flex justify-center py-4">
+                          <Calendar
+                            mode="single"
+                            selected={date}
+                            onSelect={setDate}
+                            className="rounded-md border"
+                            disabled={(date) => date < new Date()}
+                          />
+                        </div>
+                        <DialogFooter>
+                          <Button className="w-full" onClick={() => handleBookSlot(center)}>
+                            Confirm Appointment
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+
                     <Dialog>
                       <DialogTrigger asChild>
                         <Button variant="outline" className="flex-1 border-primary text-primary">
@@ -156,22 +208,6 @@ export default function CentersPage() {
                             <div>
                               <p className="text-xs text-muted-foreground">Address</p>
                               <p className="text-sm font-medium">{center.addressLine1}, {center.city}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <Globe className="h-5 w-5 text-primary" />
-                            <div>
-                              <p className="text-xs text-muted-foreground">Website</p>
-                              <a href={center.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-accent hover:underline">
-                                {center.websiteUrl || "Visit Website"}
-                              </a>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <Phone className="h-5 w-5 text-green-600" />
-                            <div>
-                              <p className="text-xs text-muted-foreground">Contact</p>
-                              <p className="text-sm font-medium">{center.phone || center.phoneNumber}</p>
                             </div>
                           </div>
                         </div>

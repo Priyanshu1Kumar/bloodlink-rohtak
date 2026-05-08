@@ -1,10 +1,6 @@
-# BloodLink Rohtak
+# 🚀 BloodLink Rohtak: GitHub Push Instructions
 
-A specialized life-saving blood donation platform connecting donors and medical centers in **Rohtak, Haryana**.
-
-## 🚀 How to Push to GitHub
-
-Follow these steps in your terminal to host your code on GitHub:
+Follow these exact steps in your terminal to host your code on GitHub:
 
 1. **Create a new repo** on [GitHub](https://github.com/new) (e.g., `bloodlink-rohtak`).
 2. **Open the Terminal** in this project's root folder.
@@ -19,7 +15,6 @@ Follow these steps in your terminal to host your code on GitHub:
    ```
 
 ## 🌐 Deployment to Firebase
-
 Once your code is on GitHub:
 1. Go to the [Firebase Console](https://console.firebase.google.com/).
 2. Navigate to **App Hosting** and click **Get Started**.
@@ -27,16 +22,14 @@ Once your code is on GitHub:
 4. Firebase will automatically deploy your Next.js app to a live global URL.
 
 ## ✨ Features
-
-- **Dynamic Dashboard**: Personalized greetings and impact tracking for Rohtak donors.
-- **Urgent Requests**: Real-time listing of blood shortages from verified regional hospitals.
-- **Dual Map View**: Switch between a **Live Google Maps** view of Rohtak and a high-tech **3D Tactical Grid**.
-- **AI Alert Dispatcher**: GenAI-powered urgent shortage notification generator for administrators.
-- **Smart Appointments**: Secure appointment scheduling with role-based visibility.
+- **Dynamic Dashboard**: Personalized greetings for Rohtak donors.
+- **Urgent Requests**: Real-time listing of blood shortages from regional hospitals.
+- **Dual Map View**: Switch between **Live Google Maps** and a **3D Tactical Grid**.
+- **AI Alert Dispatcher**: GenAI-powered urgent shortage notification generator.
+- **Smart Appointments**: Secure scheduling for Rohtak donors.
 
 ## 🛠 Tech Stack
-
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Next.js 15
 - **Database**: Firebase Firestore
 - **Auth**: Firebase Authentication
 - **AI**: Genkit with Google Gemini

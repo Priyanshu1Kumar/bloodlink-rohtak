@@ -11,30 +11,30 @@ export default function Dashboard() {
   const activeRequests = [
     {
       id: "1",
-      bankName: "Indian Red Cross Society",
+      bankName: "AIIMS Blood Center",
       bloodType: "O-",
       urgency: "Critical" as const,
-      location: "MG Road, Bengaluru",
-      distance: "0.8 km",
-      postedAt: "12 mins ago"
+      location: "Ansari Nagar, New Delhi",
+      distance: "1.2 km",
+      postedAt: "5 mins ago"
     },
     {
       id: "2",
-      bankName: "Apollo Hospitals",
+      bankName: "Safdarjung Hospital",
       bloodType: "A+",
       urgency: "Urgent" as const,
-      location: "Bannerghatta Road, Bengaluru",
-      distance: "3.2 km",
-      postedAt: "45 mins ago"
+      location: "Safdarjung Enclave, New Delhi",
+      distance: "2.5 km",
+      postedAt: "32 mins ago"
     },
     {
       id: "3",
-      bankName: "Fortis Healthcare",
+      bankName: "Max Super Speciality",
       bloodType: "B-",
       urgency: "Normal" as const,
-      location: "Cunningham Road, Bengaluru",
-      distance: "5.1 km",
-      postedAt: "2 hours ago"
+      location: "Saket, New Delhi",
+      distance: "4.8 km",
+      postedAt: "1 hour ago"
     }
   ];
 
@@ -47,7 +47,7 @@ export default function Dashboard() {
             <h1 className="text-3xl font-bold text-primary font-headline">Namaste, Priyanshu!</h1>
             <div className="flex items-center gap-1.5 text-muted-foreground mt-1">
               <MapPin className="h-4 w-4" />
-              <span className="text-sm">Bengaluru, Karnataka • O+ Blood Type</span>
+              <span className="text-sm">New Delhi, Delhi • O+ Blood Type</span>
             </div>
           </div>
           <Button variant="outline" className="border-primary text-primary font-bold">
@@ -61,7 +61,7 @@ export default function Dashboard() {
           <div className="lg:col-span-2 space-y-8">
             <section>
               <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-                Your Progress (2025)
+                Your Progress (2026)
               </h2>
               <DonorOverview />
             </section>

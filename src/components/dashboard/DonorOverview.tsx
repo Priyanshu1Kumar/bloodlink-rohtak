@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 export function DonorOverview() {
   const nextEligibility = 85; // percentage towards next eligibility
   const stats = [
-    { label: "Total Donations", value: "10", icon: Heart, color: "text-accent" },
-    { label: "Lives Saved", value: "30", icon: Droplets, color: "text-primary" },
-    { label: "Last Donated", value: "May 15, 2025", icon: History, color: "text-muted-foreground" },
+    { label: "Total Donations", value: "12", icon: Heart, color: "text-accent" },
+    { label: "Lives Saved", value: "36", icon: Droplets, color: "text-primary" },
+    { label: "Last Donated", value: "January 10, 2026", icon: History, color: "text-muted-foreground" },
   ];
 
   return (
@@ -47,13 +47,13 @@ export function DonorOverview() {
         <CardContent className="space-y-4">
           <Progress value={nextEligibility} className="h-3" />
           <div className="flex justify-between text-sm text-muted-foreground">
-            <span>Last: May 15, 2025</span>
-            <span>Next: Aug 15, 2025</span>
+            <span>Last: Jan 10, 2026</span>
+            <span>Next: Apr 10, 2026</span>
           </div>
           <div className="bg-primary/5 p-4 rounded-lg flex items-start gap-3 border border-primary/10">
             <AlertCircle className="h-5 w-5 text-primary shrink-0" />
             <p className="text-sm">
-              Your O+ blood type is currently in <strong>Critical Demand</strong> in Bengaluru. You will be eligible to save lives again in just a few days.
+              Your O+ blood type is currently in <strong>Critical Demand</strong> in New Delhi. You will be eligible to save lives again in just a few days.
             </p>
           </div>
         </CardContent>

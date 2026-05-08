@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -36,14 +35,14 @@ export default function Home() {
             <div className="grid gap-6 lg:grid-cols-[1fr_500px] lg:gap-12 xl:grid-cols-[1fr_600px] items-center">
               <div className="flex flex-col justify-center space-y-4">
                 <div className="inline-block rounded-full bg-accent/10 px-3 py-1 text-sm font-bold text-accent mb-2 w-fit">
-                  Critical Shortage Alert: O- Required
+                  Critical Shortage Alert: O- Required in New Delhi
                 </div>
                 <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none text-primary font-headline">
                   Your Donation <br />
                   <span className="text-accent">Saves Three Lives</span>
                 </h1>
                 <p className="max-w-[600px] text-muted-foreground md:text-xl leading-relaxed">
-                  Join BloodLink today. We connect local donors with regional blood banks in real-time, 
+                  Join BloodLink today. We connect local donors with regional blood banks in New Delhi in real-time, 
                   ensuring life-saving help is always just a few minutes away.
                 </p>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row pt-4">
@@ -79,7 +78,7 @@ export default function Home() {
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
               <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline text-primary">Powerful Connections, Real Impact</h2>
               <p className="max-w-[900px] text-muted-foreground md:text-xl">
-                Our platform provides everything needed for donors and medical centers to coordinate effectively.
+                Our platform provides everything needed for donors and medical centers to coordinate effectively in 2026.
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -130,7 +129,7 @@ export default function Home() {
             </div>
           </div>
           <div className="mt-12 pt-8 border-t text-center text-sm text-muted-foreground">
-            © {new Date().getFullYear()} BloodLink. All rights reserved.
+            © 2026 BloodLink. All rights reserved.
           </div>
         </div>
       </footer>

@@ -1,8 +1,8 @@
-
 import { Navbar } from "@/components/layout/Navbar";
 import { Droplets, Shield, Heart, Users, Globe } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import Link from "next/link";
 
 export default function AboutPage() {
   const labImage = PlaceHolderImages.find(img => img.id === "blood-bank-lab");
@@ -30,15 +30,15 @@ export default function AboutPage() {
                 Founded in 2024, BloodLink emerged from a simple yet powerful observation: technology could solve the information asymmetry in India's blood donation ecosystem. While millions are willing to donate, finding exactly where and when their specific blood type is needed can be a challenge.
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                We partner with accredited hospitals like Apollo, AIIMS, and the Indian Red Cross Society to provide real-time updates on blood shortages across major Indian cities including Bengaluru, Delhi, and Mumbai.
+                As of 2026, we partner with accredited hospitals like Apollo, AIIMS, and the Indian Red Cross Society to provide real-time updates on blood shortages across major Indian cities including New Delhi, Mumbai, and Bengaluru.
               </p>
               <div className="grid grid-cols-2 gap-4 pt-4">
                 <div className="p-4 bg-white rounded-xl shadow-sm border border-primary/10">
-                  <h4 className="font-bold text-2xl text-accent">500+</h4>
+                  <h4 className="font-bold text-2xl text-accent">750+</h4>
                   <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Partner Centers</p>
                 </div>
                 <div className="p-4 bg-white rounded-xl shadow-sm border border-primary/10">
-                  <h4 className="font-bold text-2xl text-accent">50k+</h4>
+                  <h4 className="font-bold text-2xl text-accent">120k+</h4>
                   <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Registered Donors</p>
                 </div>
               </div>
@@ -122,12 +122,10 @@ export default function AboutPage() {
             </div>
           </div>
           <div className="mt-12 pt-8 border-t text-center text-sm text-muted-foreground">
-            © {new Date().getFullYear()} BloodLink. All rights reserved.
+            © 2026 BloodLink. All rights reserved.
           </div>
         </div>
       </footer>
     </div>
   );
 }
-
-import Link from "next/link";

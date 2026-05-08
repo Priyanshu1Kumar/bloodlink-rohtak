@@ -5,16 +5,15 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useFirestore, useCollection } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, limit } from "firebase/firestore";
 import { MapPin, Search, Phone, Star, Hospital, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useMemo } from "react";
 
 export default function CentersPage() {
   const db = useFirestore();
-  const centersQuery = useMemo(() => query(collection(db, "bloodBanks"), limit(10)), [db]);
-  const { data: centers, isLoading } = useCollection(centersQuery as any);
+  const centersQuery = useMemoFirebase(() => query(collection(db, "bloodBanks"), limit(10)), [db]);
+  const { data: centers, isLoading } = useCollection(centersQuery);
 
   // Fallback mock data for visual demo if DB is empty
   const mockCenters = [

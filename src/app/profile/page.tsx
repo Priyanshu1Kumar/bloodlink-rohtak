@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useUser, useDoc, useFirestore } from "@/firebase";
+import { useUser, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { User, Mail, MapPin, Phone, Droplets, ShieldCheck, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
@@ -18,17 +19,14 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const [isUpdating, setIsUpdating] = useState(false);
 
-  const { data: profile, isLoading: isProfileLoading } = useDoc(
-    user ? doc(db, "userProfiles", user.uid) : null
-  );
+  const profileRef = useMemoFirebase(() => user ? doc(db, "userProfiles", user.uid) : null, [db, user]);
+  const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
-  const { data: donorData } = useDoc(
-    user && profile?.userType === 'donor' ? doc(db, "donors", user.uid) : null
-  );
+  const donorRef = useMemoFirebase(() => user && profile?.userType === 'donor' ? doc(db, "donors", user.uid) : null, [db, user, profile]);
+  const { data: donorData } = useDoc(donorRef);
 
-  const { data: bankData } = useDoc(
-    user && profile?.userType === 'blood_bank' ? doc(db, "bloodBanks", user.uid) : null
-  );
+  const bankRef = useMemoFirebase(() => user && profile?.userType === 'blood_bank' ? doc(db, "bloodBanks", user.uid) : null, [db, user, profile]);
+  const { data: bankData } = useDoc(bankRef);
 
   const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -92,8 +90,8 @@ export default function ProfilePage() {
                 <div>
                   <h2 className="text-xl font-bold">
                     {profile?.userType === 'donor' 
-                      ? `${donorData?.firstName} ${donorData?.lastName}` 
-                      : bankData?.organizationName}
+                      ? `${donorData?.firstName || ''} ${donorData?.lastName || ''}` 
+                      : bankData?.organizationName || 'Hospital Profile'}
                   </h2>
                   <p className="text-sm text-muted-foreground capitalize">{profile?.userType}</p>
                 </div>
@@ -113,7 +111,7 @@ export default function ProfilePage() {
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-2 text-sm">
                   <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span>{user.email}</span>
+                  <span className="truncate">{user.email}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <ShieldCheck className="h-4 w-4 text-green-500" />

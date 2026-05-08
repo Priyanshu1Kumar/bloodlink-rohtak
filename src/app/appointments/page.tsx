@@ -5,18 +5,17 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useUser, useFirestore, useCollection } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where, orderBy } from "firebase/firestore";
 import { Calendar, MapPin, Clock, Hospital, Loader2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
-import { useMemo } from "react";
 
 export default function AppointmentsPage() {
-  const { user, isUserLoading } = useUser();
+  const { user } = useUser();
   const db = useFirestore();
 
-  const appointmentsQuery = useMemo(() => {
+  const appointmentsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(
       collection(db, "appointments"),
@@ -25,7 +24,7 @@ export default function AppointmentsPage() {
     );
   }, [user, db]);
 
-  const { data: appointments, isLoading } = useCollection(appointmentsQuery as any);
+  const { data: appointments, isLoading } = useCollection(appointmentsQuery);
 
   return (
     <div className="min-h-screen bg-background">
@@ -65,7 +64,7 @@ export default function AppointmentsPage() {
                   <div className="flex items-center gap-3 text-sm">
                     <Clock className="h-4 w-4 text-muted-foreground" />
                     <span className="font-medium">
-                      {format(new Date(appt.appointmentDateTime), "PPP p")}
+                      {appt.appointmentDateTime ? format(new Date(appt.appointmentDateTime), "PPP p") : "Pending"}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 text-sm">

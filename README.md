@@ -10,9 +10,16 @@ Follow these exact steps in your terminal to host your code on GitHub:
    git add .
    git commit -m "Initial commit: Rohtak Life-Saving Network"
    git branch -M main
+   # Replace the URL below with your repository URL
    git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
    git push -u origin main
    ```
+
+## 🛠 Troubleshooting the Push
+If you have already added the remote but haven't pushed yet, simply run:
+```bash
+git push -u origin main
+```
 
 ## 🌐 Deployment to Firebase
 Once your code is on GitHub:

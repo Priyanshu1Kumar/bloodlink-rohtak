@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Deployment trigger: Updated appointments read rules for robust query support across roles.
+    // Deployment trigger: Final production rules for Rohtak regional network stability.
     
     function isSignedIn() {
       return request.auth != null;

@@ -1,24 +1,21 @@
-
 {
-  "name": "BloodLink India",
+  "name": "BloodLink Rohtak",
   "short_name": "BloodLink",
-  "description": "Connecting life-saving blood donors with centers in critical need across India.",
+  "description": "Connecting donors with blood centers in Rohtak, Haryana.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFEDD5",
   "theme_color": "#98441B",
   "icons": [
     {
-      "src": "https://picsum.photos/seed/icon1/192/192",
+      "src": "https://picsum.photos/seed/blood-icon/192/192",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
-      "src": "https://picsum.photos/seed/icon2/512/512",
+      "src": "https://picsum.photos/seed/blood-icon/512/512",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }

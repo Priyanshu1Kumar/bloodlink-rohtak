@@ -11,9 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { 
-  ShieldAlert, Users, Droplets, Activity, AlertTriangle, 
-  PlusCircle, Hospital, Loader2, CheckCircle2, Trash2,
-  Settings, Database, Lock
+  ShieldAlert, Users, Hospital, Loader2, CheckCircle2, Trash2,
+  Lock, PlusCircle, Activity, AlertTriangle
 } from "lucide-react";
 import {
   Dialog,
@@ -61,7 +60,7 @@ export default function AdminPage() {
     { label: "Total Donors", value: donors?.length || "0", icon: Users, color: "text-blue-600" },
     { label: "Active Hospitals", value: hospitals?.length || "0", icon: Hospital, color: "text-red-600" },
     { label: "Pending Approvals", value: hospitals?.filter(h => !h.isApproved).length || "0", icon: AlertTriangle, color: "text-yellow-600" },
-    { label: "Regional Safety", value: "98%", icon: Activity, color: "text-green-600" },
+    { label: "Regional Safety", value: "99%", icon: Activity, color: "text-green-600" },
   ];
 
   const handleAddHospital = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -72,7 +71,7 @@ export default function AdminPage() {
     const newHospital = {
       organizationName: formData.get("orgName"),
       city: formData.get("city"),
-      state: "Delhi",
+      state: "Haryana",
       country: "India",
       phoneNumber: formData.get("phone"),
       licenseNumber: formData.get("license"),
@@ -83,7 +82,7 @@ export default function AdminPage() {
 
     try {
       await addDoc(collection(db, "bloodBanks"), newHospital);
-      toast({ title: "Hospital Added", description: `${newHospital.organizationName} is now in the network.` });
+      toast({ title: "Hospital Added", description: `${newHospital.organizationName} is now in the Rohtak network.` });
       setOpen(false);
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -95,7 +94,7 @@ export default function AdminPage() {
   const handleApproveHospital = async (hospitalId: string) => {
     try {
       await updateDoc(doc(db, "bloodBanks", hospitalId), { isApproved: true, updatedAt: new Date().toISOString() });
-      toast({ title: "Approved", description: "Hospital access granted." });
+      toast({ title: "Approved", description: "Hospital access granted in Rohtak." });
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     }
@@ -104,7 +103,7 @@ export default function AdminPage() {
   const handleDeleteEntry = async (coll: string, id: string) => {
     try {
       await deleteDoc(doc(db, coll, id));
-      toast({ title: "Deleted", description: "Entry removed from system." });
+      toast({ title: "Deleted", description: "Entry removed from Rohtak system." });
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     }
@@ -128,7 +127,7 @@ export default function AdminPage() {
           </div>
           <h1 className="text-3xl font-bold text-primary font-headline">Access Restricted</h1>
           <p className="text-muted-foreground max-w-md mx-auto">
-            The Administrative Panel requires an authorized session. Please sign in as an administrator to continue.
+            The Administrative Panel requires an authorized session for Rohtak region management.
           </p>
           <Button asChild className="bg-primary px-8">
             <Link href="/login">Sign In</Link>
@@ -148,55 +147,53 @@ export default function AdminPage() {
               <ShieldAlert className="h-8 w-8 text-accent" />
               Administrative Control
             </h1>
-            <p className="text-muted-foreground">Orchestrating the New Delhi Life-Saving Network (2026).</p>
+            <p className="text-muted-foreground">Orchestrating the Rohtak, Haryana Life-Saving Network (2026).</p>
           </div>
           
-          <div className="flex gap-2">
-            <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-accent hover:bg-accent/90">
-                  <PlusCircle className="mr-2 h-4 w-4" />
-                  New Medical Center
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                <form onSubmit={handleAddHospital}>
-                  <DialogHeader>
-                    <DialogTitle>Register Hospital</DialogTitle>
-                    <DialogDescription>
-                      Manually add a verified blood bank to the regional network.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-4 py-4">
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-accent hover:bg-accent/90">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                New Medical Center
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <form onSubmit={handleAddHospital}>
+                <DialogHeader>
+                  <DialogTitle>Register Hospital</DialogTitle>
+                  <DialogDescription>
+                    Add a verified blood bank to the Rohtak regional network.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="orgName">Organization Name</Label>
+                    <Input id="orgName" name="orgName" placeholder="PGIMS Rohtak" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="license">License Number</Label>
+                    <Input id="license" name="license" placeholder="LIC-HR-2026-XXXX" required />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="orgName">Organization Name</Label>
-                      <Input id="orgName" name="orgName" placeholder="Max Super Speciality" required />
+                      <Label htmlFor="city">City</Label>
+                      <Input id="city" name="city" defaultValue="Rohtak" required />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="license">License Number</Label>
-                      <Input id="license" name="license" placeholder="LIC-DL-2026-XXXX" required />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="city">City</Label>
-                        <Input id="city" name="city" defaultValue="New Delhi" required />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="phone">Phone</Label>
-                        <Input id="phone" name="phone" placeholder="011-XXXXXXXX" required />
-                      </div>
+                      <Label htmlFor="phone">Phone</Label>
+                      <Input id="phone" name="phone" placeholder="01262-XXXXXX" required />
                     </div>
                   </div>
-                  <DialogFooter>
-                    <Button type="submit" disabled={isAdding} className="w-full">
-                      {isAdding && <Loader2 className="animate-spin mr-2 h-4 w-4" />}
-                      Confirm Registration
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </DialogContent>
-            </Dialog>
-          </div>
+                </div>
+                <DialogFooter>
+                  <Button type="submit" disabled={isAdding} className="w-full">
+                    {isAdding && <Loader2 className="animate-spin mr-2 h-4 w-4" />}
+                    Confirm Registration
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -231,7 +228,7 @@ export default function AdminPage() {
                 <Card className="border-none shadow-lg bg-white">
                   <CardHeader>
                     <CardTitle>Medical Center Registry</CardTitle>
-                    <CardDescription>Verify and manage verified hospital nodes.</CardDescription>
+                    <CardDescription>Verify and manage verified Rohtak hospital nodes.</CardDescription>
                   </CardHeader>
                   <CardContent>
                     {isLoadingHospitals ? (
@@ -273,7 +270,7 @@ export default function AdminPage() {
                         </TableBody>
                       </Table>
                     ) : (
-                      <div className="py-20 text-center text-muted-foreground">No hospitals registered yet.</div>
+                      <div className="py-20 text-center text-muted-foreground">No hospitals registered yet in Rohtak.</div>
                     )}
                   </CardContent>
                 </Card>
@@ -283,7 +280,7 @@ export default function AdminPage() {
                 <Card className="border-none shadow-lg bg-white">
                   <CardHeader>
                     <CardTitle>Donor Network</CardTitle>
-                    <CardDescription>Monitoring regional health assets.</CardDescription>
+                    <CardDescription>Monitoring regional health assets in Haryana.</CardDescription>
                   </CardHeader>
                   <CardContent>
                     {isLoadingDonors ? (
@@ -322,7 +319,7 @@ export default function AdminPage() {
                         </TableBody>
                       </Table>
                     ) : (
-                      <div className="py-20 text-center text-muted-foreground">No donors in the network.</div>
+                      <div className="py-20 text-center text-muted-foreground">No donors in the Haryana network.</div>
                     )}
                   </CardContent>
                 </Card>

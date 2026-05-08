@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -6,7 +7,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Droplets, Heart, Hospital, Mail, Lock, ArrowRight, Loader2, User } from "lucide-react";
 import { useAuth, useFirestore } from "@/firebase";
@@ -35,7 +36,6 @@ export default function LoginPage() {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const user = userCredential.user;
 
-        // Create User Profile
         await setDoc(doc(db, "userProfiles", user.uid), {
           id: user.uid,
           email,
@@ -44,7 +44,6 @@ export default function LoginPage() {
           updatedAt: new Date().toISOString()
         });
 
-        // Create specific profile
         if (role === 'donor') {
           await setDoc(doc(db, "donors", user.uid), {
             id: user.uid,
@@ -53,16 +52,16 @@ export default function LoginPage() {
             lastName: name.split(' ').slice(1).join(' ') || "Donor",
             eligibilityStatus: "eligible",
             isAvailableForAlerts: true,
-            bloodType: "O+", // Default
+            bloodType: "O+",
             rhFactor: "positive",
             phoneNumber: "",
             addressLine1: "",
-            city: "New Delhi",
-            state: "Delhi",
+            city: "Rohtak",
+            state: "Haryana",
             postalCode: "",
             country: "India",
-            latitude: 28.6139,
-            longitude: 77.2090
+            latitude: 28.8955,
+            longitude: 76.6066
           });
         } else {
           await setDoc(doc(db, "bloodBanks", user.uid), {
@@ -76,16 +75,16 @@ export default function LoginPage() {
             contactPersonPhone: "",
             phoneNumber: "",
             addressLine1: "",
-            city: "New Delhi",
-            state: "Delhi",
+            city: "Rohtak",
+            state: "Haryana",
             postalCode: "",
             country: "India",
-            latitude: 28.6139,
-            longitude: 77.2090
+            latitude: 28.8955,
+            longitude: 76.6066
           });
         }
 
-        toast({ title: "Account created!", description: "Welcome to BloodLink." });
+        toast({ title: "Account created!", description: "Welcome to BloodLink Rohtak." });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
         toast({ title: "Welcome back!", description: "Successfully signed in." });
@@ -109,10 +108,10 @@ export default function LoginPage() {
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           <div className="hidden lg:flex flex-col space-y-6">
             <h1 className="text-4xl font-bold font-headline text-primary">
-              Connect. Donate.<br /><span className="text-accent">Save Lives.</span>
+              Connect. Donate.<br /><span className="text-accent">Save Haryana.</span>
             </h1>
             <p className="text-lg text-muted-foreground">
-              BloodLink is the bridge between heroes and those in need. Join India's fastest-growing donation network.
+              BloodLink is the bridge between heroes and those in need in Rohtak. Join the fastest-growing network.
             </p>
             <div className="space-y-4">
               <div className="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm">
@@ -120,8 +119,8 @@ export default function LoginPage() {
                   <Droplets className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <h4 className="font-bold">Real-time Matching</h4>
-                  <p className="text-sm text-muted-foreground">Find urgent needs in New Delhi instantly.</p>
+                  <h4 className="font-bold">Regional Matching</h4>
+                  <p className="text-sm text-muted-foreground">Find urgent needs in Rohtak instantly.</p>
                 </div>
               </div>
               <div className="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm">
@@ -129,8 +128,8 @@ export default function LoginPage() {
                   <Heart className="h-6 w-6 text-accent" />
                 </div>
                 <div>
-                  <h4 className="font-bold">Donor Community</h4>
-                  <p className="text-sm text-muted-foreground">Track your impact and save up to 3 lives per donation.</p>
+                  <h4 className="font-bold">Community First</h4>
+                  <p className="text-sm text-muted-foreground">Support your Rohtak neighbors and save lives.</p>
                 </div>
               </div>
             </div>
@@ -150,7 +149,7 @@ export default function LoginPage() {
               <Card className="border-none shadow-2xl">
                 <CardHeader>
                   <CardTitle>Donor Portal</CardTitle>
-                  <CardDescription>Sign in or create a new donor account.</CardDescription>
+                  <CardDescription>Sign in or create a new Rohtak donor account.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <AuthForm role="donor" isLoading={isLoading} onSubmit={handleAuth} />
@@ -162,7 +161,7 @@ export default function LoginPage() {
               <Card className="border-none shadow-2xl">
                 <CardHeader>
                   <CardTitle>Hospital Portal</CardTitle>
-                  <CardDescription>Manage your blood stock and urgent requests.</CardDescription>
+                  <CardDescription>Manage Rohtak blood stock and requests.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <AuthForm role="hospital" isLoading={isLoading} onSubmit={handleAuth} />
@@ -186,7 +185,7 @@ function AuthForm({ role, isLoading, onSubmit }: { role: 'donor' | 'hospital', i
           <Label htmlFor="name">{role === 'donor' ? 'Full Name' : 'Hospital Name'}</Label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input id="name" name="name" placeholder={role === 'donor' ? "Rahul Sharma" : "Apollo Delhi"} className="pl-10" required />
+            <Input id="name" name="name" placeholder={role === 'donor' ? "Amit Kumar" : "PGIMS Rohtak"} className="pl-10" required />
           </div>
         </div>
       )}
@@ -194,7 +193,7 @@ function AuthForm({ role, isLoading, onSubmit }: { role: 'donor' | 'hospital', i
         <Label htmlFor="email">Email Address</Label>
         <div className="relative">
           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input id="email" name="email" type="email" placeholder="rahul@example.com" className="pl-10" required />
+          <Input id="email" name="email" type="email" placeholder="amit@example.com" className="pl-10" required />
         </div>
       </div>
       <div className="space-y-2">

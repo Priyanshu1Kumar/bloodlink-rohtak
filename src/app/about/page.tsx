@@ -1,3 +1,4 @@
+
 import { Navbar } from "@/components/layout/Navbar";
 import { Droplets, Shield, Heart, Users, Globe } from "lucide-react";
 import Image from "next/image";
@@ -14,9 +15,9 @@ export default function AboutPage() {
         {/* Hero Section */}
         <section className="py-16 md:py-24 bg-primary text-primary-foreground">
           <div className="container mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold font-headline mb-6">Our Mission: Every Drop Counts</h1>
+            <h1 className="text-4xl md:text-5xl font-bold font-headline mb-6">Our Mission in Haryana</h1>
             <p className="text-xl max-w-2xl mx-auto opacity-90 leading-relaxed font-body">
-              BloodLink is India's leading digital platform dedicated to bridging the gap between life-saving donors and patients in critical need.
+              BloodLink is dedicated to bridging the gap between life-saving donors and patients in critical need across Rohtak and surrounding districts.
             </p>
           </div>
         </section>
@@ -27,18 +28,18 @@ export default function AboutPage() {
             <div className="space-y-6">
               <h2 className="text-3xl font-bold text-primary font-headline">Who We Are</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Founded in 2024, BloodLink emerged from a simple yet powerful observation: technology could solve the information asymmetry in India's blood donation ecosystem. While millions are willing to donate, finding exactly where and when their specific blood type is needed can be a challenge.
+                Founded with a vision to revolutionize healthcare logistics in Haryana, BloodLink uses technology to solve the critical shortage of blood. We ensure that your donation reaches the right clinic in Rohtak precisely when it's needed.
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                As of 2026, we partner with accredited hospitals like Apollo, AIIMS, and the Indian Red Cross Society to provide real-time updates on blood shortages across major Indian cities including New Delhi, Mumbai, and Bengaluru.
+                As of 2026, we partner with major medical institutions including PGIMS Rohtak and various private hospitals to provide real-time updates on blood availability.
               </p>
               <div className="grid grid-cols-2 gap-4 pt-4">
                 <div className="p-4 bg-white rounded-xl shadow-sm border border-primary/10">
-                  <h4 className="font-bold text-2xl text-accent">750+</h4>
+                  <h4 className="font-bold text-2xl text-accent">150+</h4>
                   <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Partner Centers</p>
                 </div>
                 <div className="p-4 bg-white rounded-xl shadow-sm border border-primary/10">
-                  <h4 className="font-bold text-2xl text-accent">120k+</h4>
+                  <h4 className="font-bold text-2xl text-accent">25k+</h4>
                   <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Registered Donors</p>
                 </div>
               </div>
@@ -64,19 +65,19 @@ export default function AboutPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[
                 {
-                  title: "Transparency",
+                  title: "Local Accountability",
                   icon: Shield,
-                  desc: "We ensure every request is verified and every donation is tracked securely within the medical ecosystem."
+                  desc: "We ensure every blood request in Rohtak is verified and every donation is tracked securely."
                 },
                 {
-                  title: "Community First",
+                  title: "Haryana Pride",
                   icon: Users,
-                  desc: "We believe in the power of the Indian community coming together to support one another in times of crisis."
+                  desc: "We believe in the power of the Haryana community coming together to support one another."
                 },
                 {
-                  title: "Innovation",
+                  title: "Precision Logistics",
                   icon: Globe,
-                  desc: "Leveraging AI and real-time logistics to ensure blood reaches where it's needed, exactly when it's needed."
+                  desc: "Leveraging real-time data to ensure blood reaches Rohtak's emergency rooms without delay."
                 }
               ].map((value, i) => (
                 <div key={i} className="p-8 rounded-2xl border bg-background/50 text-center space-y-4">
@@ -101,7 +102,7 @@ export default function AboutPage() {
                 <span className="font-headline font-bold text-xl text-primary">BloodLink</span>
               </div>
               <p className="text-sm text-muted-foreground max-w-xs">
-                A modern blood donation management system dedicated to saving lives through technology and community.
+                Dedicated to saving lives in Rohtak through technology and community spirit.
               </p>
             </div>
             <div>
@@ -122,7 +123,7 @@ export default function AboutPage() {
             </div>
           </div>
           <div className="mt-12 pt-8 border-t text-center text-sm text-muted-foreground">
-            © 2026 BloodLink. All rights reserved.
+            © 2026 BloodLink Rohtak. All rights reserved.
           </div>
         </div>
       </footer>

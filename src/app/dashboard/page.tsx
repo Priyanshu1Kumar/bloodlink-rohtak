@@ -7,7 +7,7 @@ import { BloodRequestCard } from "@/components/requests/BloodRequestCard";
 import { UrgentAlertGenerator } from "@/components/alerts/UrgentAlertGenerator";
 import { Toaster } from "@/components/ui/toaster";
 import { Button } from "@/components/ui/button";
-import { MapPin, Search, Loader2, Lock } from "lucide-react";
+import { MapPin, Search, Loader2, Lock, Droplets } from "lucide-react";
 import Link from "next/link";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, query, limit, doc } from "firebase/firestore";
@@ -46,7 +46,7 @@ export default function Dashboard() {
           </div>
           <h1 className="text-3xl font-bold text-primary font-headline">Private Dashboard</h1>
           <p className="text-muted-foreground max-w-md mx-auto">
-            Please sign in to view your donation eligibility, network status, and personalized health tracking.
+            Please sign in to view your donation eligibility and network status in Rohtak.
           </p>
           <Button asChild className="bg-primary px-8">
             <Link href="/login">Sign In Now</Link>
@@ -66,11 +66,11 @@ export default function Dashboard() {
       <main className="flex-1 container mx-auto px-4 py-8">
         <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-primary font-headline italic">Namaste, {displayName}!</h1>
+            <h1 className="text-3xl font-bold text-primary font-headline italic">Ram Ram, {displayName}!</h1>
             <div className="flex items-center gap-1.5 text-muted-foreground mt-1">
               <MapPin className="h-4 w-4 text-accent" />
               <span className="text-sm font-medium">
-                {donorData?.city || bankData?.city || "New Delhi"}, India • 
+                {donorData?.city || bankData?.city || "Rohtak"}, Haryana • 
                 {profile?.userType === 'donor' ? ` ${donorData?.bloodType || 'O'}${donorData?.rhFactor === 'positive' ? '+' : '-'} Verified` : " Accredited Blood Bank"}
               </span>
             </div>
@@ -78,7 +78,7 @@ export default function Dashboard() {
           <Button asChild variant="outline" className="border-primary text-primary font-bold hover:bg-primary/10">
             <Link href="/centers">
               <Search className="mr-2 h-4 w-4" />
-              Find Centers in Delhi
+              Find Centers in Rohtak
             </Link>
           </Button>
         </header>
@@ -94,7 +94,7 @@ export default function Dashboard() {
 
             <section>
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-bold text-primary">Active Regional Needs</h2>
+                <h2 className="text-xl font-bold text-primary">Active Haryana Needs</h2>
                 <Link href="/requests" className="text-sm font-bold text-accent hover:underline">
                   Browse All
                 </Link>
@@ -108,10 +108,10 @@ export default function Dashboard() {
                     <BloodRequestCard 
                       key={req.id} 
                       id={req.id}
-                      bankName="Verified Center"
+                      bankName="Verified Haryana Center"
                       bloodType={`${req.requestedBloodType}${req.requestedRhFactor === 'positive' ? '+' : '-'}`}
                       urgency={req.urgencyLevel as any}
-                      location="New Delhi"
+                      location="Rohtak"
                       distance="Local"
                       postedAt="Just now"
                     />
@@ -119,7 +119,7 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <div className="p-12 text-center bg-white rounded-xl border border-dashed border-muted-foreground/20">
-                  <p className="text-muted-foreground italic">No critical requests in your immediate vicinity. Thank you for staying ready.</p>
+                  <p className="text-muted-foreground italic">No critical requests in Rohtak currently. Thank you for staying ready.</p>
                 </div>
               )}
             </section>
@@ -133,12 +133,12 @@ export default function Dashboard() {
 
             <section className="bg-primary text-primary-foreground p-8 rounded-2xl shadow-xl relative overflow-hidden">
               <div className="relative z-10">
-                <h3 className="text-xl font-bold mb-3">Become a Life-Saver</h3>
+                <h3 className="text-xl font-bold mb-3">Haryana Life-Savers</h3>
                 <p className="text-sm opacity-90 mb-6 leading-relaxed">
-                  Every 2 seconds, someone in India needs blood. Invite your friends to the BloodLink network and help us reach 100% safety in Delhi.
+                  Every drop counts. Invite your friends from Rohtak and Haryana to join the network and help us reach 100% safety.
                 </p>
                 <Button variant="secondary" className="w-full bg-white text-primary font-bold hover:bg-white/90">
-                  Share Referral Link
+                  Invite Rohtak Friends
                 </Button>
               </div>
               <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-white/5 rounded-full" />

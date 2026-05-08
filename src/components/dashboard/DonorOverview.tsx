@@ -8,12 +8,11 @@ import { Droplets, Heart, History, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function DonorOverview() {
-  // Mock data for 2026
   const nextEligibility = 85; 
   const stats = [
     { label: "Total Donations", value: "14", icon: Heart, color: "text-accent" },
     { label: "Lives Saved", value: "42", icon: Droplets, color: "text-primary" },
-    { label: "Last Donated", value: "May 10, 2026", icon: History, color: "text-muted-foreground" },
+    { label: "Last Donated", value: "April 7, 2026", icon: History, color: "text-muted-foreground" },
   ];
 
   return (
@@ -39,23 +38,23 @@ export function DonorOverview() {
           <div className="flex justify-between items-center">
             <div>
               <CardTitle>Donation Eligibility</CardTitle>
-              <CardDescription>Based on the 90-day recovery protocol for New Delhi (2026)</CardDescription>
+              <CardDescription>Based on Haryana State recovery protocols (2026)</CardDescription>
             </div>
             <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 border-none">
-              Processing
+              In Recovery
             </Badge>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <Progress value={nextEligibility} className="h-3" />
           <div className="flex justify-between text-sm text-muted-foreground font-medium">
-            <span>Last: May 10, 2026</span>
-            <span>Next Eligible: August 8, 2026</span>
+            <span>Last: April 7, 2026</span>
+            <span>Next Eligible: July 6, 2026</span>
           </div>
           <div className="bg-accent/5 p-4 rounded-lg flex items-start gap-3 border border-accent/10">
             <AlertCircle className="h-5 w-5 text-accent shrink-0" />
             <p className="text-sm">
-              You are currently in the recovery phase. Your next window to save lives opens on <strong>August 8, 2026</strong>. Stay hydrated and healthy!
+              You are currently in recovery. Your window to save lives in Rohtak opens on <strong>July 6, 2026</strong>. Drink plenty of water!
             </p>
           </div>
         </CardContent>

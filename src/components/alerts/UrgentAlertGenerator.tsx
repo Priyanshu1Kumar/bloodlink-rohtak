@@ -27,13 +27,13 @@ export function UrgentAlertGenerator() {
         donorName: formData.get("donorName") as string,
         bloodType: formData.get("bloodType") as string,
         urgencyLevel: formData.get("urgency") as string,
-        bloodBankName: "Regional Blood Center",
-        callToAction: "Please visit the nearest center or schedule a pickup today."
+        bloodBankName: "Rohtak Regional Blood Center",
+        callToAction: "Please visit the nearest Rohtak center today."
       });
       setResult(output.alertMessage);
       toast({
         title: "Alert Prepared",
-        description: "AI has drafted the urgent notification.",
+        description: "AI has drafted the urgent Haryana notification.",
       });
     } catch (error) {
       toast({
@@ -48,11 +48,10 @@ export function UrgentAlertGenerator() {
 
   const handleDispatch = () => {
     setIsDispatching(true);
-    // Simulate real SMS/Email dispatch
     setTimeout(() => {
       toast({
         title: "Alert Dispatched",
-        description: "Notification sent to regional donor network via SMS & Email.",
+        description: "Notification sent to Haryana donor network via SMS & Email.",
       });
       setIsDispatching(false);
       setResult("");
@@ -67,15 +66,15 @@ export function UrgentAlertGenerator() {
           <CardTitle>AI Alert Dispatcher</CardTitle>
         </div>
         <CardDescription>
-          Generate urgent personalized messages for regional shortages.
+          Generate urgent alerts for Rohtak regional shortages.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleGenerate} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="donorName">Target Area/Name</Label>
-              <Input id="donorName" name="donorName" placeholder="e.g. South Delhi" required />
+              <Label htmlFor="donorName">Target Area</Label>
+              <Input id="donorName" name="donorName" placeholder="e.g. Model Town" required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="bloodType">Blood Type</Label>
@@ -98,7 +97,7 @@ export function UrgentAlertGenerator() {
                 <SelectValue placeholder="Select urgency" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Critical">Critical (Immediate Action)</SelectItem>
+                <SelectItem value="Critical">Critical (Immediate)</SelectItem>
                 <SelectItem value="Urgent">Urgent (Within 24h)</SelectItem>
                 <SelectItem value="Moderate">Moderate (This week)</SelectItem>
               </SelectContent>
@@ -106,7 +105,7 @@ export function UrgentAlertGenerator() {
           </div>
           <Button type="submit" className="w-full bg-accent hover:bg-accent/90" disabled={loading}>
             {loading ? <Loader2 className="animate-spin mr-2" /> : <Megaphone className="mr-2 h-4 w-4" />}
-            Draft AI Alert
+            Draft Rohtak Alert
           </Button>
         </form>
 

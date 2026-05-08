@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where, orderBy } from "firebase/firestore";
-import { Calendar, MapPin, Clock, Hospital, Loader2, ArrowRight } from "lucide-react";
+import { Calendar, Clock, Hospital, Loader2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
 
@@ -33,7 +33,7 @@ export default function AppointmentsPage() {
         <header className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold text-primary font-headline">Donation Appointments</h1>
-            <p className="text-muted-foreground">Manage your scheduled life-saving events in New Delhi.</p>
+            <p className="text-muted-foreground">Manage your scheduled life-saving events in Rohtak, Haryana.</p>
           </div>
           <Button asChild className="bg-accent">
             <Link href="/centers">Schedule New Appointment</Link>
@@ -69,7 +69,7 @@ export default function AppointmentsPage() {
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     <Hospital className="h-4 w-4 text-muted-foreground" />
-                    <span>Apollo Blood Center, Delhi</span>
+                    <span>{appt.bankName || "PGIMS Rohtak Blood Center"}</span>
                   </div>
                 </CardContent>
                 <CardFooter className="bg-muted/30 p-4">
@@ -86,7 +86,7 @@ export default function AppointmentsPage() {
               <Calendar className="h-12 w-12 text-muted-foreground" />
             </div>
             <h2 className="text-2xl font-bold text-muted-foreground">No appointments scheduled</h2>
-            <p className="text-muted-foreground max-w-xs">You haven't scheduled any donations yet. Find a center nearby to start saving lives.</p>
+            <p className="text-muted-foreground max-w-xs">You haven't scheduled any donations yet. Find a center in Rohtak to start saving lives.</p>
             <Button asChild variant="outline" className="border-primary text-primary">
               <Link href="/centers">Find Donation Centers</Link>
             </Button>

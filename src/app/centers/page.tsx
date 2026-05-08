@@ -4,11 +4,11 @@
 import { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
-import { collection, query, limit, serverTimestamp } from "firebase/firestore";
-import { MapPin, Search, Phone, Star, Hospital, Loader2, Info, ShieldCheck, Calendar as CalendarIcon } from "lucide-react";
+import { collection, query, limit } from "firebase/firestore";
+import { MapPin, Search, Phone, Star, Hospital, Loader2, Info, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -77,13 +77,13 @@ export default function CentersPage() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
           <div>
             <h1 className="text-3xl font-bold text-primary font-headline">Donation Centers</h1>
-            <p className="text-muted-foreground mt-1">Discover verified blood banks in New Delhi (2026).</p>
+            <p className="text-muted-foreground mt-1">Discover verified blood banks in Rohtak, Haryana (2026).</p>
           </div>
           <div className="flex w-full md:w-auto gap-2">
             <div className="relative flex-1 md:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
-                placeholder="Hospital name or area..." 
+                placeholder="Hospital name or Rohtak sector..." 
                 className="pl-10" 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -112,7 +112,7 @@ export default function CentersPage() {
                       <h3 className="font-bold text-xl leading-tight">{center.organizationName}</h3>
                       <div className="flex items-center gap-1.5 text-muted-foreground text-sm mt-1">
                         <MapPin className="h-4 w-4" />
-                        <span>{center.city || "New Delhi"}, {center.state || "Delhi"}</span>
+                        <span>{center.city || "Rohtak"}, {center.state || "Haryana"}</span>
                       </div>
                     </div>
                     <Badge variant={center.isApproved ? "default" : "secondary"} className={center.isApproved ? "bg-green-100 text-green-700" : ""}>
@@ -123,11 +123,11 @@ export default function CentersPage() {
                   <div className="flex items-center gap-6 text-sm">
                     <div className="flex items-center gap-1">
                       <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-                      <span className="font-bold">4.8</span>
+                      <span className="font-bold">4.9</span>
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Phone className="h-4 w-4" />
-                      <span>{center.phoneNumber || "011-XXXXXXX"}</span>
+                      <span>{center.phoneNumber || "01262-XXXXXX"}</span>
                     </div>
                   </div>
 
@@ -139,7 +139,7 @@ export default function CentersPage() {
                       <DialogContent className="sm:max-w-[425px]">
                         <DialogHeader>
                           <DialogTitle>Schedule Donation</DialogTitle>
-                          <DialogDescription>Select a convenient date to visit {center.organizationName}.</DialogDescription>
+                          <DialogDescription>Select a convenient date to visit {center.organizationName} in Rohtak.</DialogDescription>
                         </DialogHeader>
                         <div className="flex justify-center py-4">
                           <Calendar
@@ -168,7 +168,7 @@ export default function CentersPage() {
                       <DialogContent className="sm:max-w-[425px]">
                         <DialogHeader>
                           <DialogTitle>{center.organizationName}</DialogTitle>
-                          <DialogDescription>Official Network Center Details</DialogDescription>
+                          <DialogDescription>Haryana Network Center Details</DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
                           <div className="space-y-4">
@@ -176,18 +176,18 @@ export default function CentersPage() {
                               <ShieldCheck className="h-5 w-5 text-green-600" />
                               <div>
                                 <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Registration</p>
-                                <p className="text-sm font-medium">{center.licenseNumber || "LIC-DL-2026-V"}</p>
+                                <p className="text-sm font-medium">{center.licenseNumber || "LIC-HR-2026-V"}</p>
                               </div>
                             </div>
                             <div className="flex items-center gap-3">
                               <MapPin className="h-5 w-5 text-red-600" />
                               <div>
                                 <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Address</p>
-                                <p className="text-sm font-medium">{center.addressLine1 || "Sector 12, RK Puram"}, {center.city || "New Delhi"}</p>
+                                <p className="text-sm font-medium">{center.addressLine1 || "Model Town, Sector 1"}, {center.city || "Rohtak"}</p>
                               </div>
                             </div>
                             <div className="p-4 bg-muted/30 rounded-lg text-sm italic">
-                              "This center is equipped with state-of-the-art blood separation technology and 24/7 emergency storage facilities."
+                              "This Rohtak center is a key node in Haryana's emergency blood supply chain, supporting PGIMS and regional clinics."
                             </div>
                           </div>
                         </div>
@@ -201,8 +201,8 @@ export default function CentersPage() {
         ) : (
           <div className="text-center py-20 bg-muted/10 rounded-2xl border-2 border-dashed">
             <Hospital className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-muted-foreground">No centers found</h3>
-            <p className="text-muted-foreground">Try adjusting your search filters for New Delhi.</p>
+            <h3 className="text-xl font-bold text-muted-foreground">No centers found in Rohtak</h3>
+            <p className="text-muted-foreground">Try searching in neighboring Haryana districts.</p>
           </div>
         )}
       </main>

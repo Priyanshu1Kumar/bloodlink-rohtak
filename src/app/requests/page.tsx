@@ -5,7 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { BloodRequestCard } from "@/components/requests/BloodRequestCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Filter, Droplets, Loader2, PlusCircle } from "lucide-react";
+import { Search, Droplets, Loader2, PlusCircle } from "lucide-react";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, orderBy, limit, addDoc } from "firebase/firestore";
 import { formatDistanceToNow } from "date-fns";
@@ -57,7 +57,7 @@ export default function RequestsPage() {
 
     try {
       await addDoc(collection(db, "bloodRequests"), newRequest);
-      toast({ title: "Request Posted", description: "Your urgent need is now visible to the network." });
+      toast({ title: "Request Posted", description: "Your urgent need is now visible to the Rohtak network." });
       setOpen(false);
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -73,12 +73,12 @@ export default function RequestsPage() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
           <div>
             <h1 className="text-3xl font-bold text-primary font-headline">Latest Blood Requests</h1>
-            <p className="text-muted-foreground mt-1">Live updates from New Delhi medical centers (2026).</p>
+            <p className="text-muted-foreground mt-1">Live updates from Rohtak medical centers (2026).</p>
           </div>
           <div className="flex w-full md:w-auto gap-2">
             <div className="relative flex-1 md:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search area or hospital..." className="pl-10" />
+              <Input placeholder="Search Rohtak hospitals..." className="pl-10" />
             </div>
             
             <Dialog open={open} onOpenChange={setOpen}>
@@ -92,7 +92,7 @@ export default function RequestsPage() {
                 <form onSubmit={handleCreateRequest}>
                   <DialogHeader>
                     <DialogTitle>Post Urgent Requirement</DialogTitle>
-                    <DialogDescription>Alert local donors about a critical blood shortage.</DialogDescription>
+                    <DialogDescription>Alert Rohtak donors about a critical shortage.</DialogDescription>
                   </DialogHeader>
                   <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-2 gap-4">
@@ -150,10 +150,10 @@ export default function RequestsPage() {
               <BloodRequestCard 
                 key={req.id} 
                 id={req.id}
-                bankName="Verified Medical Center"
+                bankName="Verified Haryana Center"
                 bloodType={`${req.requestedBloodType}${req.requestedRhFactor === 'positive' ? '+' : '-'}`}
                 urgency={(req.urgencyLevel.charAt(0).toUpperCase() + req.urgencyLevel.slice(1)) as any}
-                location="New Delhi"
+                location="Rohtak"
                 distance="Local"
                 postedAt={req.createdAt ? formatDistanceToNow(new Date(req.createdAt)) + " ago" : "Just now"}
               />
@@ -164,8 +164,8 @@ export default function RequestsPage() {
             <div className="p-6 rounded-full bg-muted mb-4">
               <Droplets className="h-12 w-12 text-muted-foreground" />
             </div>
-            <h2 className="text-2xl font-bold text-muted-foreground">No active requests</h2>
-            <p className="text-muted-foreground mt-2">All current shortages are being managed. Stay alert.</p>
+            <h2 className="text-2xl font-bold text-muted-foreground">No active requests in Rohtak</h2>
+            <p className="text-muted-foreground mt-2">All current regional shortages are being managed.</p>
           </div>
         )}
       </main>

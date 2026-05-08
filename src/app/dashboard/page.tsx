@@ -1,4 +1,3 @@
-
 import { Navbar } from "@/components/layout/Navbar";
 import { DonorOverview } from "@/components/dashboard/DonorOverview";
 import { BloodRequestCard } from "@/components/requests/BloodRequestCard";
@@ -12,29 +11,29 @@ export default function Dashboard() {
   const activeRequests = [
     {
       id: "1",
-      bankName: "City Red Cross",
+      bankName: "Indian Red Cross Society",
       bloodType: "O-",
       urgency: "Critical" as const,
-      location: "Main Street, Downtown",
-      distance: "2.4 miles",
+      location: "MG Road, Bengaluru",
+      distance: "1.2 km",
       postedAt: "2 hours ago"
     },
     {
       id: "2",
-      bankName: "Sunrise Hospital",
+      bankName: "Apollo Hospitals",
       bloodType: "A+",
       urgency: "Urgent" as const,
-      location: "East Side Medical Park",
-      distance: "5.1 miles",
+      location: "Bannerghatta Road, Bengaluru",
+      distance: "4.5 km",
       postedAt: "5 hours ago"
     },
     {
       id: "3",
-      bankName: "Central Health Bank",
+      bankName: "Fortis Healthcare",
       bloodType: "B-",
       urgency: "Normal" as const,
-      location: "North Hills",
-      distance: "8.2 miles",
+      location: "Cunningham Road, Bengaluru",
+      distance: "6.8 km",
       postedAt: "1 day ago"
     }
   ];
@@ -45,10 +44,10 @@ export default function Dashboard() {
       <main className="flex-1 container mx-auto px-4 py-8">
         <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-primary font-headline">Welcome back, Marcus!</h1>
+            <h1 className="text-3xl font-bold text-primary font-headline">Namaste, Marcus!</h1>
             <div className="flex items-center gap-1.5 text-muted-foreground mt-1">
               <MapPin className="h-4 w-4" />
-              <span className="text-sm">Seattle, WA • O+ Blood Type</span>
+              <span className="text-sm">Bengaluru, Karnataka • O+ Blood Type</span>
             </div>
           </div>
           <Button variant="outline" className="border-primary text-primary font-bold">
@@ -92,7 +91,7 @@ export default function Dashboard() {
             <section className="bg-primary text-primary-foreground p-6 rounded-xl shadow-lg relative overflow-hidden">
               <h3 className="text-lg font-bold mb-2">Refer a Donor</h3>
               <p className="text-sm opacity-90 mb-4">
-                Know someone who can help? Refer a friend and we'll credit 50 reward points to your profile.
+                Know someone who can help? Refer a friend and save lives together in your community.
               </p>
               <Button variant="secondary" className="w-full bg-white text-primary font-bold hover:bg-white/90">
                 Invite Friends

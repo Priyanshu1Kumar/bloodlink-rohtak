@@ -1,17 +1,17 @@
-
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Droplets, Calendar, Heart, History, AlertCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export function DonorOverview() {
-  const nextEligibility = 45; // percentage towards next eligibility
+  const nextEligibility = 65; // percentage towards next eligibility
   const stats = [
-    { label: "Total Donations", value: "12", icon: Heart, color: "text-accent" },
-    { label: "Lives Saved", value: "36", icon: Droplets, color: "text-primary" },
-    { label: "Last Donated", value: "Feb 12, 2024", icon: History, color: "text-muted-foreground" },
+    { label: "Total Donations", value: "8", icon: Heart, color: "text-accent" },
+    { label: "Lives Saved", value: "24", icon: Droplets, color: "text-primary" },
+    { label: "Last Donated", value: "Jan 10, 2024", icon: History, color: "text-muted-foreground" },
   ];
 
   return (
@@ -37,23 +37,23 @@ export function DonorOverview() {
           <div className="flex justify-between items-center">
             <div>
               <CardTitle>Donation Eligibility</CardTitle>
-              <CardDescription>You can donate again in 52 days</CardDescription>
+              <CardDescription>In accordance with Indian health standards (90-day interval)</CardDescription>
             </div>
             <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 border-none">
-              On Recovery
+              In Recovery
             </Badge>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <Progress value={nextEligibility} className="h-3" />
           <div className="flex justify-between text-sm text-muted-foreground">
-            <span>Last: Feb 12</span>
-            <span>Next: May 12</span>
+            <span>Last: Jan 10</span>
+            <span>Next: Apr 10</span>
           </div>
           <div className="bg-primary/5 p-4 rounded-lg flex items-start gap-3 border border-primary/10">
             <AlertCircle className="h-5 w-5 text-primary shrink-0" />
             <p className="text-sm">
-              Your O+ blood type is currently in <strong>Critical Demand</strong> in your local area. Consider scheduling an appointment once you reach eligibility.
+              Your O+ blood type is currently in <strong>Critical Demand</strong> in Bengaluru. You will be eligible to save lives again soon.
             </p>
           </div>
         </CardContent>
@@ -61,5 +61,3 @@ export function DonorOverview() {
     </div>
   );
 }
-
-import { cn } from "@/lib/utils";

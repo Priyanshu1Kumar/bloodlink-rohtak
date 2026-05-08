@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -26,8 +25,8 @@ export function UrgentAlertGenerator() {
         donorName: formData.get("donorName") as string,
         bloodType: formData.get("bloodType") as string,
         urgencyLevel: formData.get("urgency") as string,
-        bloodBankName: "Metro General Blood Center",
-        callToAction: "Click here to book a 15-minute slot today."
+        bloodBankName: "Apollo Blood Center",
+        callToAction: "Please visit the nearest center or schedule a pickup today."
       });
       setResult(output.alertMessage);
       toast({
@@ -53,7 +52,7 @@ export function UrgentAlertGenerator() {
           <CardTitle>AI Alert Dispatcher</CardTitle>
         </div>
         <CardDescription>
-          Generate high-priority personalized messages for critical shortages.
+          Generate urgent personalized messages for regional shortages.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -61,7 +60,7 @@ export function UrgentAlertGenerator() {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="donorName">Target Donor</Label>
-              <Input id="donorName" name="donorName" placeholder="e.g. John Doe" required />
+              <Input id="donorName" name="donorName" placeholder="e.g. Rahul Sharma" required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="bloodType">Blood Type</Label>

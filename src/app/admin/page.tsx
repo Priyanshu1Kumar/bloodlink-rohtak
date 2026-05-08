@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -12,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { 
   ShieldAlert, Users, Hospital, Loader2, CheckCircle2, Trash2,
-  Lock, PlusCircle, Activity, AlertTriangle
+  Lock, PlusCircle, Activity, AlertTriangle, Database
 } from "lucide-react";
 import {
   Dialog,
@@ -39,6 +38,7 @@ import Link from "next/link";
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
   const [isAdding, setIsAdding] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
   const [open, setOpen] = useState(false);
   const db = useFirestore();
   const { toast } = useToast();
@@ -63,6 +63,35 @@ export default function AdminPage() {
     { label: "Regional Safety", value: "99%", icon: Activity, color: "text-green-600" },
   ];
 
+  const handleSeedData = async () => {
+    setIsSeeding(true);
+    const demoHospitals = [
+      { organizationName: "PGIMS Rohtak", city: "Rohtak", state: "Haryana", licenseNumber: "HR-ROH-001", isApproved: true },
+      { organizationName: "Noble Heart Hospital", city: "Rohtak", state: "Haryana", licenseNumber: "HR-ROH-002", isApproved: true },
+      { organizationName: "Civil Hospital Rohtak", city: "Rohtak", state: "Haryana", licenseNumber: "HR-ROH-003", isApproved: false }
+    ];
+
+    const demoDonors = [
+      { firstName: "Amit", lastName: "Sharma", bloodType: "O", rhFactor: "positive", eligibilityStatus: "eligible", city: "Rohtak" },
+      { firstName: "Priya", lastName: "Yadav", bloodType: "B", rhFactor: "negative", eligibilityStatus: "eligible", city: "Rohtak" },
+      { firstName: "Vikram", lastName: "Singh", bloodType: "AB", rhFactor: "positive", eligibilityStatus: "in-recovery", city: "Rohtak" }
+    ];
+
+    try {
+      for (const h of demoHospitals) {
+        await addDoc(collection(db, "bloodBanks"), { ...h, createdAt: new Date().toISOString() });
+      }
+      for (const d of demoDonors) {
+        await addDoc(collection(db, "donors"), { ...d, createdAt: new Date().toISOString() });
+      }
+      toast({ title: "Demo Data Seeded", description: "Rohtak network populated with sample nodes." });
+    } catch (err: any) {
+      toast({ title: "Seeding Failed", description: err.message, variant: "destructive" });
+    } finally {
+      setIsSeeding(false);
+    }
+  };
+
   const handleAddHospital = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsAdding(true);
@@ -72,8 +101,6 @@ export default function AdminPage() {
       organizationName: formData.get("orgName"),
       city: formData.get("city"),
       state: "Haryana",
-      country: "India",
-      phoneNumber: formData.get("phone"),
       licenseNumber: formData.get("license"),
       isApproved: true,
       createdAt: new Date().toISOString(),
@@ -82,7 +109,7 @@ export default function AdminPage() {
 
     try {
       await addDoc(collection(db, "bloodBanks"), newHospital);
-      toast({ title: "Hospital Added", description: `${newHospital.organizationName} is now in the Rohtak network.` });
+      toast({ title: "Hospital Added", description: `${newHospital.organizationName} is now live.` });
       setOpen(false);
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -91,47 +118,16 @@ export default function AdminPage() {
     }
   };
 
-  const handleApproveHospital = async (hospitalId: string) => {
-    try {
-      await updateDoc(doc(db, "bloodBanks", hospitalId), { isApproved: true, updatedAt: new Date().toISOString() });
-      toast({ title: "Approved", description: "Hospital access granted in Rohtak." });
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
-    }
-  };
-
-  const handleDeleteEntry = async (coll: string, id: string) => {
-    try {
-      await deleteDoc(doc(db, coll, id));
-      toast({ title: "Deleted", description: "Entry removed from Rohtak system." });
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
-    }
-  };
-
-  if (isUserLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="animate-spin h-8 w-8 text-primary" />
-      </div>
-    );
-  }
+  if (isUserLoading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin text-primary" /></div>;
 
   if (!user) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
         <main className="container mx-auto px-4 py-20 text-center space-y-6">
-          <div className="bg-accent/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto text-accent">
-            <Lock className="h-10 w-10" />
-          </div>
-          <h1 className="text-3xl font-bold text-primary font-headline">Access Restricted</h1>
-          <p className="text-muted-foreground max-w-md mx-auto">
-            The Administrative Panel requires an authorized session for Rohtak region management.
-          </p>
-          <Button asChild className="bg-primary px-8">
-            <Link href="/login">Sign In</Link>
-          </Button>
+          <Lock className="h-10 w-10 mx-auto text-accent" />
+          <h1 className="text-3xl font-bold font-headline">Admin Access Required</h1>
+          <Button asChild><Link href="/login">Sign In</Link></Button>
         </main>
       </div>
     );
@@ -145,183 +141,142 @@ export default function AdminPage() {
           <div>
             <h1 className="text-3xl font-bold text-primary font-headline flex items-center gap-3">
               <ShieldAlert className="h-8 w-8 text-accent" />
-              Administrative Control
+              Regional Administration
             </h1>
-            <p className="text-muted-foreground">Orchestrating the Rohtak, Haryana Life-Saving Network (2026).</p>
+            <p className="text-muted-foreground">Managing the Rohtak, Haryana Life-Saving Network.</p>
           </div>
           
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-accent hover:bg-accent/90">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                New Medical Center
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <form onSubmit={handleAddHospital}>
-                <DialogHeader>
-                  <DialogTitle>Register Hospital</DialogTitle>
-                  <DialogDescription>
-                    Add a verified blood bank to the Rohtak regional network.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="orgName">Organization Name</Label>
-                    <Input id="orgName" name="orgName" placeholder="PGIMS Rohtak" required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="license">License Number</Label>
-                    <Input id="license" name="license" placeholder="LIC-HR-2026-XXXX" required />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
+          <div className="flex gap-2 w-full md:w-auto">
+            <Button variant="outline" onClick={handleSeedData} disabled={isSeeding} className="flex-1 md:flex-none">
+              {isSeeding ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : <Database className="mr-2 h-4 w-4" />}
+              Seed Demo Data
+            </Button>
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-accent flex-1 md:flex-none">
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Add Hospital
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <form onSubmit={handleAddHospital}>
+                  <DialogHeader>
+                    <DialogTitle>Register Medical Center</DialogTitle>
+                    <DialogDescription>Add a verified blood bank to the Rohtak regional network.</DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="orgName">Hospital Name</Label>
+                      <Input id="orgName" name="orgName" placeholder="e.g. PGIMS Rohtak" required />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="license">License Number</Label>
+                      <Input id="license" name="license" placeholder="LIC-HR-2026-X" required />
+                    </div>
                     <div className="space-y-2">
                       <Label htmlFor="city">City</Label>
                       <Input id="city" name="city" defaultValue="Rohtak" required />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone</Label>
-                      <Input id="phone" name="phone" placeholder="01262-XXXXXX" required />
-                    </div>
                   </div>
-                </div>
-                <DialogFooter>
-                  <Button type="submit" disabled={isAdding} className="w-full">
-                    {isAdding && <Loader2 className="animate-spin mr-2 h-4 w-4" />}
-                    Confirm Registration
-                  </Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
+                  <DialogFooter>
+                    <Button type="submit" disabled={isAdding} className="w-full">
+                      {isAdding && <Loader2 className="animate-spin mr-2 h-4 w-4" />}
+                      Complete Registration
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           {stats.map((stat) => (
-            <Card key={stat.label} className="border-none shadow-md bg-white">
-              <CardContent className="p-6 flex items-center gap-4">
-                <div className="p-3 rounded-full bg-primary/5">
-                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest">{stat.label}</p>
-                  <p className="text-2xl font-bold">{stat.value}</p>
-                </div>
-              </CardContent>
+            <Card key={stat.label} className="border-none shadow-sm bg-white p-6 flex items-center gap-4">
+              <stat.icon className={cn("h-8 w-8", stat.color)} />
+              <div>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase">{stat.label}</p>
+                <p className="text-2xl font-bold">{stat.value}</p>
+              </div>
             </Card>
           ))}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-1 space-y-6">
+          <div className="lg:col-span-1">
             <UrgentAlertGenerator />
           </div>
 
           <div className="lg:col-span-3">
             <Tabs defaultValue="hospitals">
-              <TabsList className="bg-muted p-1 rounded-xl w-fit">
-                <TabsTrigger value="hospitals" className="rounded-lg px-6">Hospitals</TabsTrigger>
-                <TabsTrigger value="donors" className="rounded-lg px-6">Donors</TabsTrigger>
+              <TabsList className="bg-muted p-1 rounded-xl">
+                <TabsTrigger value="hospitals" className="px-8 rounded-lg">Hospitals</TabsTrigger>
+                <TabsTrigger value="donors" className="px-8 rounded-lg">Donors</TabsTrigger>
               </TabsList>
               
               <TabsContent value="hospitals" className="mt-6">
-                <Card className="border-none shadow-lg bg-white">
-                  <CardHeader>
-                    <CardTitle>Medical Center Registry</CardTitle>
-                    <CardDescription>Verify and manage verified Rohtak hospital nodes.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    {isLoadingHospitals ? (
-                      <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" /></div>
-                    ) : hospitals && hospitals.length > 0 ? (
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Hospital Name</TableHead>
-                            <TableHead>Location</TableHead>
-                            <TableHead>License</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead className="text-right">Manage</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {hospitals.map((h) => (
-                            <TableRow key={h.id}>
-                              <TableCell className="font-bold">{h.organizationName}</TableCell>
-                              <TableCell>{h.city}, {h.state}</TableCell>
-                              <TableCell className="font-mono text-xs">{h.licenseNumber}</TableCell>
-                              <TableCell>
-                                <Badge variant={h.isApproved ? "default" : "secondary"} className={h.isApproved ? "bg-green-500" : "bg-yellow-500"}>
-                                  {h.isApproved ? "Approved" : "Pending"}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="text-right space-x-2">
-                                {!h.isApproved && (
-                                  <Button size="sm" variant="outline" className="text-green-600 h-8 border-green-200" onClick={() => handleApproveHospital(h.id)}>
-                                    <CheckCircle2 className="h-4 w-4" />
-                                  </Button>
-                                )}
-                                <Button size="sm" variant="ghost" className="text-red-500 h-8 hover:bg-red-50" onClick={() => handleDeleteEntry("bloodBanks", h.id)}>
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    ) : (
-                      <div className="py-20 text-center text-muted-foreground">No hospitals registered yet in Rohtak.</div>
-                    )}
-                  </CardContent>
+                <Card className="border-none shadow-lg bg-white overflow-hidden">
+                  <Table>
+                    <TableHeader className="bg-muted/50">
+                      <TableRow>
+                        <TableHead>Organization</TableHead>
+                        <TableHead>Location</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {hospitals?.map((h) => (
+                        <TableRow key={h.id}>
+                          <TableCell className="font-bold">{h.organizationName}</TableCell>
+                          <TableCell>{h.city}</TableCell>
+                          <TableCell>
+                            <Badge variant={h.isApproved ? "default" : "secondary"} className={h.isApproved ? "bg-green-500" : "bg-yellow-500"}>
+                              {h.isApproved ? "Approved" : "Pending"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button size="sm" variant="ghost" className="text-red-500" onClick={() => deleteDoc(doc(db, "bloodBanks", h.id))}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </Card>
               </TabsContent>
 
               <TabsContent value="donors" className="mt-6">
-                <Card className="border-none shadow-lg bg-white">
-                  <CardHeader>
-                    <CardTitle>Donor Network</CardTitle>
-                    <CardDescription>Monitoring regional health assets in Haryana.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    {isLoadingDonors ? (
-                      <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" /></div>
-                    ) : donors && donors.length > 0 ? (
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Blood Type</TableHead>
-                            <TableHead>Eligibility</TableHead>
-                            <TableHead className="text-right">Action</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {donors.map((d) => (
-                            <TableRow key={d.id}>
-                              <TableCell className="font-bold">{d.firstName} {d.lastName}</TableCell>
-                              <TableCell>
-                                <Badge variant="outline" className="text-accent border-accent font-bold">
-                                  {d.bloodType}{d.rhFactor === 'positive' ? '+' : '-'}
-                                </Badge>
-                              </TableCell>
-                              <TableCell>
-                                <span className={d.eligibilityStatus === 'eligible' ? 'text-green-600 font-medium' : 'text-red-500 font-medium'}>
-                                  {d.eligibilityStatus}
-                                </span>
-                              </TableCell>
-                              <TableCell className="text-right">
-                                <Button size="sm" variant="ghost" className="text-red-500 h-8 hover:bg-red-50" onClick={() => handleDeleteEntry("donors", d.id)}>
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    ) : (
-                      <div className="py-20 text-center text-muted-foreground">No donors in the Haryana network.</div>
-                    )}
-                  </CardContent>
+                <Card className="border-none shadow-lg bg-white overflow-hidden">
+                  <Table>
+                    <TableHeader className="bg-muted/50">
+                      <TableRow>
+                        <TableHead>Donor Name</TableHead>
+                        <TableHead>Blood Type</TableHead>
+                        <TableHead>Eligibility</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {donors?.map((d) => (
+                        <TableRow key={d.id}>
+                          <TableCell className="font-bold">{d.firstName} {d.lastName}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-accent font-bold">
+                              {d.bloodType}{d.rhFactor === "positive" ? "+" : "-"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="capitalize">{d.eligibilityStatus}</TableCell>
+                          <TableCell className="text-right">
+                            <Button size="sm" variant="ghost" className="text-red-500" onClick={() => deleteDoc(doc(db, "donors", d.id))}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </Card>
               </TabsContent>
             </Tabs>

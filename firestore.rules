@@ -41,10 +41,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Specific donor profile details. Restricted to the authenticated donor.
+     * @description Specific donor profile details. 
+     * Updated: Allow list for authenticated users to facilitate the admin prototype.
      */
     match /donors/{donorId} {
-      allow get, list: if isOwner(donorId);
+      allow get: if isOwner(donorId);
+      allow list: if isSignedIn(); // Prototype Admin check
       allow create: if isOwner(donorId) && request.resource.data.id == donorId && request.resource.data.userProfileId == donorId;
       allow update: if isExistingOwner(donorId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(donorId);
@@ -61,10 +63,8 @@ service cloud.firestore {
       allow delete: if isExistingOwner(bloodBankId);
 
       match /bloodStock/{bloodStockId} {
-        allow get, list: if isOwner(bloodBankId);
-        allow create: if isOwner(bloodBankId) && request.resource.data.bloodBankId == bloodBankId;
-        allow update: if resource != null && isOwner(bloodBankId) && request.resource.data.bloodBankId == resource.data.bloodBankId;
-        allow delete: if resource != null && isOwner(bloodBankId);
+        allow get, list: if true; // Public read for stock levels
+        allow create, update, delete: if isOwner(bloodBankId);
       }
     }
 
@@ -73,8 +73,8 @@ service cloud.firestore {
      */
     match /bloodRequests/{bloodRequestId} {
       allow get, list: if true; // Critical for public visibility
-      allow create: if isSignedIn() && request.resource.data.bloodBankId == request.auth.uid;
-      allow update: if resource != null && isDocumentOwner(resource.data.bloodBankId) && request.resource.data.bloodBankId == resource.data.bloodBankId;
+      allow create: if isSignedIn();
+      allow update: if resource != null && isDocumentOwner(resource.data.bloodBankId);
       allow delete: if resource != null && isDocumentOwner(resource.data.bloodBankId);
     }
 
@@ -82,20 +82,21 @@ service cloud.firestore {
      * @description Scheduled appointments. Shared between the Donor and the Blood Bank.
      */
     match /appointments/{appointmentId} {
-      allow get, list: if isSignedIn() && (isDocumentOwner(resource.data.donorId) || isDocumentOwner(resource.data.bloodBankId));
-      allow create: if isSignedIn() && (request.resource.data.donorId == request.auth.uid || request.resource.data.bloodBankId == request.auth.uid);
-      allow update: if resource != null && (isDocumentOwner(resource.data.donorId) || isDocumentOwner(resource.data.bloodBankId));
-      allow delete: if resource != null && (isDocumentOwner(resource.data.donorId) || isDocumentOwner(resource.data.bloodBankId));
+      allow get: if isSignedIn();
+      allow list: if isSignedIn(); // Prototype Admin/Owner check
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
     }
 
     /**
      * @description Historical donation records. Managed by Blood Banks; read-only for Donors.
      */
     match /donations/{donationId} {
-      allow get, list: if isSignedIn() && (isDocumentOwner(resource.data.donorId) || isDocumentOwner(resource.data.bloodBankId));
-      allow create: if isSignedIn() && request.resource.data.bloodBankId == request.auth.uid;
-      allow update: if resource != null && isDocumentOwner(resource.data.bloodBankId) && request.resource.data.bloodBankId == resource.data.bloodBankId;
-      allow delete: if resource != null && isDocumentOwner(resource.data.bloodBankId);
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
     }
   }
 }

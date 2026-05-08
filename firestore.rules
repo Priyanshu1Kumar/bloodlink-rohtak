@@ -2,101 +2,38 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * CORE PHILOSOPHY
-     * This ruleset implements a multi-tenant security model for a blood donation ecosystem. 
-     * It distinguishes between two primary user types: Donors and Blood Banks. 
-     * Security is enforced through strict path-based ownership and denormalized identity fields.
-     */
-
-    // --- HELPER FUNCTIONS ---
-
     function isSignedIn() {
       return request.auth != null;
     }
-
+    
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isDocumentOwner(ownerIdField) {
-      return isSignedIn() && request.auth.uid == ownerIdField;
+    match /userProfiles/{userId} {
+      allow read, write: if isOwner(userId);
     }
 
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
-    // --- COLLECTION RULES ---
-
-    /**
-     * @description Core user profile management. Restricted to the authenticated owner.
-     */
-    match /userProfiles/{userProfileId} {
-      allow get, list: if isOwner(userProfileId);
-      allow create: if isOwner(userProfileId) && request.resource.data.id == userProfileId;
-      allow update: if isExistingOwner(userProfileId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userProfileId);
-    }
-
-    /**
-     * @description Specific donor profile details. 
-     * Updated: Allow list for authenticated users to facilitate the admin prototype.
-     */
     match /donors/{donorId} {
-      allow get: if isOwner(donorId);
-      allow list: if isSignedIn(); // Prototype Admin check
-      allow create: if isOwner(donorId) && request.resource.data.id == donorId && request.resource.data.userProfileId == donorId;
-      allow update: if isExistingOwner(donorId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(donorId);
+      allow read: if isSignedIn();
+      allow write: if isOwner(donorId);
     }
 
-    /**
-     * @description Blood Bank organizational details. 
-     * Public read allowed for discovery (critical for life-saving search).
-     */
-    match /bloodBanks/{bloodBankId} {
-      allow get, list: if true; // Public discovery allowed
-      allow create: if isOwner(bloodBankId) && request.resource.data.id == bloodBankId;
-      allow update: if isExistingOwner(bloodBankId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(bloodBankId);
-
-      match /bloodStock/{bloodStockId} {
-        allow get, list: if true; // Public read for stock levels
-        allow create, update, delete: if isOwner(bloodBankId);
-      }
+    match /bloodBanks/{bankId} {
+      allow read: if true;
+      allow write: if isOwner(bankId) || isSignedIn(); // Simplified for admin/hospital mix
     }
 
-    /**
-     * @description Publicly visible blood requests. Read by any user; written by owner bank.
-     */
-    match /bloodRequests/{bloodRequestId} {
-      allow get, list: if true; // Critical for public visibility
+    match /bloodRequests/{requestId} {
+      allow read: if true;
       allow create: if isSignedIn();
-      allow update: if resource != null && isDocumentOwner(resource.data.bloodBankId);
-      allow delete: if resource != null && isDocumentOwner(resource.data.bloodBankId);
+      allow update, delete: if isSignedIn();
     }
 
-    /**
-     * @description Scheduled appointments. Shared between the Donor and the Blood Bank.
-     */
     match /appointments/{appointmentId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn(); // Prototype Admin/Owner check
+      allow read: if isSignedIn() && (resource.data.donorId == request.auth.uid || resource.data.bloodBankId == request.auth.uid);
       allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
-    }
-
-    /**
-     * @description Historical donation records. Managed by Blood Banks; read-only for Donors.
-     */
-    match /donations/{donationId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow update, delete: if isSignedIn() && (resource.data.donorId == request.auth.uid || resource.data.bloodBankId == request.auth.uid);
     }
   }
 }

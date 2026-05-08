@@ -1,621 +1,100 @@
+
 {
   "entities": {
     "UserProfile": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a generic user account in the system, serving as a base for specific user types like Donors or Blood Banks. This entity holds authentication-agnostic common data.",
+      "description": "Base user profile for authentication and role identification.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserProfile entity."
-        },
-        "email": {
-          "type": "string",
-          "description": "The user's email address, used for communication and login. (Relationship: UserProfile 1:1 Donor/BloodBank)",
-          "format": "email"
-        },
-        "userType": {
-          "type": "string",
-          "description": "The type of user profile, either 'donor' or 'blood_bank'."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the user profile was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the user profile was last updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "userType": { "type": "string", "enum": ["donor", "blood_bank", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "email",
-        "userType",
-        "createdAt"
-      ]
+      "required": ["id", "email", "userType", "createdAt"]
     },
     "Donor": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Donor",
       "type": "object",
-      "description": "Represents a specific donor profile, extending the base UserProfile with donor-specific details required for blood donation.",
+      "description": "Detailed donor profile information.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Donor entity."
-        },
-        "userProfileId": {
-          "type": "string",
-          "description": "Reference to the associated UserProfile. (Relationship: UserProfile 1:1 Donor)"
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The donor's first name."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The donor's last name."
-        },
-        "dateOfBirth": {
-          "type": "string",
-          "description": "The donor's date of birth.",
-          "format": "date"
-        },
-        "gender": {
-          "type": "string",
-          "description": "The donor's gender."
-        },
-        "bloodType": {
-          "type": "string",
-          "description": "The donor's ABO blood type (e.g., 'A', 'B', 'AB', 'O')."
-        },
-        "rhFactor": {
-          "type": "string",
-          "description": "The donor's Rh factor ('positive' or 'negative')."
-        },
-        "phoneNumber": {
-          "type": "string",
-          "description": "The donor's contact phone number."
-        },
-        "addressLine1": {
-          "type": "string",
-          "description": "The first line of the donor's street address."
-        },
-        "addressLine2": {
-          "type": "string",
-          "description": "The second line of the donor's street address, if any."
-        },
-        "city": {
-          "type": "string",
-          "description": "The city of the donor's address."
-        },
-        "state": {
-          "type": "string",
-          "description": "The state or province of the donor's address."
-        },
-        "postalCode": {
-          "type": "string",
-          "description": "The postal code of the donor's address."
-        },
-        "country": {
-          "type": "string",
-          "description": "The country of the donor's address."
-        },
-        "latitude": {
-          "type": "number",
-          "description": "The geographical latitude of the donor's location for location-aware matching."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "The geographical longitude of the donor's location for location-aware matching."
-        },
-        "eligibilityStatus": {
-          "type": "string",
-          "description": "Current eligibility status of the donor (e.g., 'eligible', 'temporarily deferred', 'permanently deferred')."
-        },
-        "medicalConditions": {
-          "type": "array",
-          "description": "A list of relevant medical conditions reported by the donor that might affect eligibility.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "lastDonationDate": {
-          "type": "string",
-          "description": "The date of the donor's most recent successful donation.",
-          "format": "date"
-        },
-        "nextEligibleDonationDate": {
-          "type": "string",
-          "description": "The calculated date when the donor will next be eligible to donate.",
-          "format": "date"
-        },
-        "isAvailableForAlerts": {
-          "type": "boolean",
-          "description": "Indicates if the donor is opted-in to receive critical alerts."
-        }
+        "id": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "bloodType": { "type": "string" },
+        "rhFactor": { "type": "string" },
+        "city": { "type": "string" },
+        "isAvailableForAlerts": { "type": "boolean" },
+        "eligibilityStatus": { "type": "string" }
       },
-      "required": [
-        "id",
-        "userProfileId",
-        "firstName",
-        "lastName",
-        "dateOfBirth",
-        "bloodType",
-        "rhFactor",
-        "phoneNumber",
-        "addressLine1",
-        "city",
-        "state",
-        "postalCode",
-        "country",
-        "latitude",
-        "longitude",
-        "eligibilityStatus",
-        "isAvailableForAlerts"
-      ]
+      "required": ["id", "firstName", "lastName", "bloodType", "rhFactor"]
     },
     "BloodBank": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BloodBank",
       "type": "object",
-      "description": "Represents a blood bank organization, extending the base UserProfile with specific details for managing blood requests and donations.",
+      "description": "Medical center or blood bank organization details.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the BloodBank entity."
-        },
-        "userProfileId": {
-          "type": "string",
-          "description": "Reference to the associated UserProfile. (Relationship: UserProfile 1:1 BloodBank)"
-        },
-        "organizationName": {
-          "type": "string",
-          "description": "The official name of the blood bank organization."
-        },
-        "licenseNumber": {
-          "type": "string",
-          "description": "The official licensing number of the blood bank."
-        },
-        "contactPersonName": {
-          "type": "string",
-          "description": "Name of the primary contact person for the blood bank."
-        },
-        "contactPersonEmail": {
-          "type": "string",
-          "description": "Email of the primary contact person.",
-          "format": "email"
-        },
-        "contactPersonPhone": {
-          "type": "string",
-          "description": "Phone number of the primary contact person."
-        },
-        "phoneNumber": {
-          "type": "string",
-          "description": "The main public contact phone number for the blood bank."
-        },
-        "addressLine1": {
-          "type": "string",
-          "description": "The first line of the blood bank's street address."
-        },
-        "addressLine2": {
-          "type": "string",
-          "description": "The second line of the blood bank's street address, if any."
-        },
-        "city": {
-          "type": "string",
-          "description": "The city of the blood bank's address."
-        },
-        "state": {
-          "type": "string",
-          "description": "The state or province of the blood bank's address."
-        },
-        "postalCode": {
-          "type": "string",
-          "description": "The postal code of the blood bank's address."
-        },
-        "country": {
-          "type": "string",
-          "description": "The country of the blood bank's address."
-        },
-        "latitude": {
-          "type": "number",
-          "description": "The geographical latitude of the blood bank's location for location-aware matching."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "The geographical longitude of the blood bank's location for location-aware matching."
-        },
-        "operatingHours": {
-          "type": "string",
-          "description": "A descriptive string or structured JSON representing the blood bank's operating hours."
-        },
-        "websiteUrl": {
-          "type": "string",
-          "description": "The official website URL of the blood bank.",
-          "format": "uri"
-        },
-        "isApproved": {
-          "type": "boolean",
-          "description": "Indicates if the blood bank has been approved by the system administrators."
-        }
+        "id": { "type": "string" },
+        "organizationName": { "type": "string" },
+        "city": { "type": "string" },
+        "isApproved": { "type": "boolean" },
+        "licenseNumber": { "type": "string" }
       },
-      "required": [
-        "id",
-        "userProfileId",
-        "organizationName",
-        "licenseNumber",
-        "contactPersonName",
-        "contactPersonEmail",
-        "contactPersonPhone",
-        "phoneNumber",
-        "addressLine1",
-        "city",
-        "state",
-        "postalCode",
-        "country",
-        "latitude",
-        "longitude",
-        "isApproved"
-      ]
+      "required": ["id", "organizationName", "isApproved"]
     },
     "BloodRequest": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BloodRequest",
       "type": "object",
-      "description": "Represents a request for blood created by a Blood Bank, detailing the required blood type, quantity, and urgency.",
+      "description": "Urgent request for blood donation.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the BloodRequest entity."
-        },
-        "bloodBankId": {
-          "type": "string",
-          "description": "Reference to the BloodBank that created this request. (Relationship: BloodBank 1:N BloodRequest)"
-        },
-        "requestedBloodType": {
-          "type": "string",
-          "description": "The ABO blood type being requested (e.g., 'A', 'B', 'AB', 'O')."
-        },
-        "requestedRhFactor": {
-          "type": "string",
-          "description": "The Rh factor of the requested blood ('positive' or 'negative')."
-        },
-        "quantityNeededUnits": {
-          "type": "number",
-          "description": "The quantity of blood needed, in standard units (e.g., pints, ml)."
-        },
-        "urgencyLevel": {
-          "type": "string",
-          "description": "The urgency level of the request (e.g., 'low', 'medium', 'high', 'critical')."
-        },
-        "status": {
-          "type": "string",
-          "description": "The current status of the blood request (e.g., 'active', 'partially_fulfilled', 'fulfilled', 'cancelled')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A free-form description or additional notes for the request."
-        },
-        "requiredByDate": {
-          "type": "string",
-          "description": "The date by which the blood is ideally needed.",
-          "format": "date"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the blood request was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the blood request was last updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "bloodBankId": { "type": "string" },
+        "requestedBloodType": { "type": "string" },
+        "requestedRhFactor": { "type": "string" },
+        "urgencyLevel": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "bloodBankId",
-        "requestedBloodType",
-        "requestedRhFactor",
-        "quantityNeededUnits",
-        "urgencyLevel",
-        "status",
-        "requiredByDate",
-        "createdAt"
-      ]
+      "required": ["id", "bloodBankId", "requestedBloodType", "status", "createdAt"]
     },
     "Appointment": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Appointment",
       "type": "object",
-      "description": "Represents a scheduled blood donation appointment between a Donor and a Blood Bank.",
+      "description": "Scheduled donation appointment.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Appointment entity."
-        },
-        "donorId": {
-          "type": "string",
-          "description": "Reference to the Donor who scheduled the appointment. (Relationship: Donor 1:N Appointment)"
-        },
-        "bloodBankId": {
-          "type": "string",
-          "description": "Reference to the BloodBank where the appointment is scheduled. (Relationship: BloodBank 1:N Appointment)"
-        },
-        "appointmentDateTime": {
-          "type": "string",
-          "description": "The specific date and time of the appointment.",
-          "format": "date-time"
-        },
-        "status": {
-          "type": "string",
-          "description": "The current status of the appointment (e.g., 'scheduled', 'completed', 'cancelled', 'missed', 'pending_confirmation')."
-        },
-        "notes": {
-          "type": "string",
-          "description": "Any additional notes or instructions for the appointment."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the appointment was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the appointment was last updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "donorId": { "type": "string" },
+        "bloodBankId": { "type": "string" },
+        "appointmentDateTime": { "type": "string", "format": "date-time" },
+        "status": { "type": "string" }
       },
-      "required": [
-        "id",
-        "donorId",
-        "bloodBankId",
-        "appointmentDateTime",
-        "status",
-        "createdAt"
-      ]
-    },
-    "Donation": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Donation",
-      "type": "object",
-      "description": "Records details of a completed blood donation event, linking it to the donor, blood bank, and optionally an appointment.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Donation entity."
-        },
-        "donorId": {
-          "type": "string",
-          "description": "Reference to the Donor who made the donation. (Relationship: Donor 1:N Donation)"
-        },
-        "bloodBankId": {
-          "type": "string",
-          "description": "Reference to the BloodBank where the donation occurred. (Relationship: BloodBank 1:N Donation)"
-        },
-        "appointmentId": {
-          "type": "string",
-          "description": "Reference to the Appointment associated with this donation, if any. (Relationship: Appointment 1:1 Donation)"
-        },
-        "donationDateTime": {
-          "type": "string",
-          "description": "The specific date and time when the donation was completed.",
-          "format": "date-time"
-        },
-        "bloodTypeDonated": {
-          "type": "string",
-          "description": "The ABO blood type of the donated blood."
-        },
-        "rhFactorDonated": {
-          "type": "string",
-          "description": "The Rh factor of the donated blood."
-        },
-        "quantityDonatedUnits": {
-          "type": "number",
-          "description": "The quantity of blood donated, in standard units."
-        },
-        "notes": {
-          "type": "string",
-          "description": "Any specific notes from the blood bank staff regarding the donation."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the donation record was created.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "donorId",
-        "bloodBankId",
-        "donationDateTime",
-        "bloodTypeDonated",
-        "rhFactorDonated",
-        "quantityDonatedUnits",
-        "createdAt"
-      ]
-    },
-    "BloodStock": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BloodStock",
-      "type": "object",
-      "description": "Tracks the current inventory levels of different blood types at a specific Blood Bank, crucial for AI-powered alerts.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the BloodStock entity."
-        },
-        "bloodBankId": {
-          "type": "string",
-          "description": "Reference to the BloodBank whose stock is being tracked. (Relationship: BloodBank 1:N BloodStock - per blood type)"
-        },
-        "bloodType": {
-          "type": "string",
-          "description": "The ABO blood type of the stock item."
-        },
-        "rhFactor": {
-          "type": "string",
-          "description": "The Rh factor of the blood type (e.g., 'positive', 'negative')."
-        },
-        "currentQuantityUnits": {
-          "type": "number",
-          "description": "The current quantity of this specific blood type in stock, in standard units."
-        },
-        "lastUpdated": {
-          "type": "string",
-          "description": "Timestamp when this blood stock entry was last updated.",
-          "format": "date-time"
-        },
-        "minimumThresholdUnits": {
-          "type": "number",
-          "description": "The minimum quantity threshold for this blood type, below which an alert should be triggered."
-        },
-        "maximumCapacityUnits": {
-          "type": "number",
-          "description": "The maximum storage capacity for this blood type at the blood bank."
-        }
-      },
-      "required": [
-        "id",
-        "bloodBankId",
-        "bloodType",
-        "rhFactor",
-        "currentQuantityUnits",
-        "lastUpdated",
-        "minimumThresholdUnits",
-        "maximumCapacityUnits"
-      ]
+      "required": ["id", "donorId", "bloodBankId", "appointmentDateTime", "status"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "userProfiles/{userProfileId}",
-        "definition": {
-          "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores core user profile information. The `userProfileId` will be the Firebase Auth UID. Primarily private to the owner.",
-          "params": [
-            {
-              "name": "userProfileId",
-              "description": "The unique identifier for the user profile, corresponding to the Firebase Auth UID."
-            }
-          ]
-        }
-      },
-      {
-        "path": "donors/{donorId}",
-        "definition": {
-          "entityName": "Donor",
-          "schema": {
-            "$ref": "#/backend/entities/Donor"
-          },
-          "description": "Stores donor-specific details. The `donorId` will be the Firebase Auth UID. Includes denormalized 'userProfileId' for authorization consistency.",
-          "params": [
-            {
-              "name": "donorId",
-              "description": "The unique identifier for the donor profile, corresponding to the Firebase Auth UID."
-            }
-          ]
-        }
-      },
-      {
-        "path": "bloodBanks/{bloodBankId}",
-        "definition": {
-          "entityName": "BloodBank",
-          "schema": {
-            "$ref": "#/backend/entities/BloodBank"
-          },
-          "description": "Stores blood bank organization details. The `bloodBankId` will be the Firebase Auth UID. Includes denormalized 'userProfileId' for authorization consistency. Access is private to the owner, with potential public read for some fields and admin approval status.",
-          "params": [
-            {
-              "name": "bloodBankId",
-              "description": "The unique identifier for the blood bank profile, corresponding to the Firebase Auth UID."
-            }
-          ]
-        }
-      },
-      {
-        "path": "bloodRequests/{bloodRequestId}",
-        "definition": {
-          "entityName": "BloodRequest",
-          "schema": {
-            "$ref": "#/backend/entities/BloodRequest"
-          },
-          "description": "Contains details of blood requests made by blood banks. Includes denormalized 'bloodBankId' for authorization independence. Read access is public for active requests; write access is private to the owning blood bank.",
-          "params": [
-            {
-              "name": "bloodRequestId",
-              "description": "The unique identifier for the blood request."
-            }
-          ]
-        }
-      },
-      {
-        "path": "appointments/{appointmentId}",
-        "definition": {
-          "entityName": "Appointment",
-          "schema": {
-            "$ref": "#/backend/entities/Appointment"
-          },
-          "description": "Schedules a blood donation between a donor and a blood bank. Includes denormalized 'donorId' and 'bloodBankId' for authorization independence, allowing both parties to manage their appointments.",
-          "params": [
-            {
-              "name": "appointmentId",
-              "description": "The unique identifier for the appointment."
-            }
-          ]
-        }
-      },
-      {
-        "path": "donations/{donationId}",
-        "definition": {
-          "entityName": "Donation",
-          "schema": {
-            "$ref": "#/backend/entities/Donation"
-          },
-          "description": "Records details of a completed blood donation. Includes denormalized 'donorId' and 'bloodBankId' for authorization independence. Write access for blood banks, read access for both donor and blood bank.",
-          "params": [
-            {
-              "name": "donationId",
-              "description": "The unique identifier for the donation record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "bloodBanks/{bloodBankId}/bloodStock/{bloodStockId}",
-        "definition": {
-          "entityName": "BloodStock",
-          "schema": {
-            "$ref": "#/backend/entities/BloodStock"
-          },
-          "description": "Tracks blood stock levels for a specific blood bank. This is a subcollection, with authorization tied to the parent 'bloodBankId' in the path. Includes denormalized 'bloodBankId' in the document for additional querying flexibility.",
-          "params": [
-            {
-              "name": "bloodBankId",
-              "description": "The unique identifier of the parent blood bank."
-            },
-            {
-              "name": "bloodStockId",
-              "description": "The unique identifier for a specific blood stock entry (e.g., for a particular blood type and Rh factor)."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed following the core principles of Authorization Independence, Structural Segregation, and Access Modeling to ensure robust security, scalability, and debuggability. All entities directly related to a user's profile (UserProfile, Donor, BloodBank) are stored in top-level collections, where their document IDs directly correspond to the Firebase Authentication UID (`request.auth.uid`). This establishes clear, path-based ownership for these critical entities.\n\n**Authorization Independence:**\n*   For `UserProfile`, `Donor`, and `BloodBank` documents, their respective document IDs (`userProfileId`, `donorId`, `bloodBankId`) are set to `request.auth.uid`. This makes authorization trivial and atomic, as rules can simply check `request.auth.uid == resource.id` or `request.auth.uid == resource.data.id`. Each of these documents also includes its `id` and `userProfileId` (which is `request.auth.uid`), ensuring all necessary authorization context is self-contained.\n*   For `BloodRequest`, `Appointment`, and `Donation` entities, all relevant owner/participant IDs (`bloodBankId`, `donorId`) are explicitly denormalized and stored as fields within the document itself. For example, a `BloodRequest` document directly contains the `bloodBankId` of its creator, eliminating the need for `get()` calls to a parent `BloodBank` document to determine write permissions. Similarly, `Appointment` and `Donation` documents include both `donorId` and `bloodBankId` for multi-party authorization, allowing direct checks within the rules.\n*   The `BloodStock` entity is structured as a subcollection under `/bloodBanks/{bloodBankId}/bloodStock/{bloodStockId}`. While `bloodBankId` is also a field within the `BloodStock` document, authorization is primarily achieved via the path wildcard, `request.auth.uid == bloodBankId`. This direct path-based check ensures authorization independence, as the necessary context (`bloodBankId`) is available within the rule's scope without additional lookups.\n\n**QAPs (Queries Are Not Filters):**\n*   **User-Specific Data (`userProfiles`, `donors`, `bloodBanks`):** Since these are tied directly to `request.auth.uid`, `list` operations are implicitly secure. A user can only query for their own document by ID, and rules enforce this by ensuring `request.auth.uid` matches the document ID.\n*   **`BloodRequests`:** This collection supports two primary query patterns:\n    1.  **Blood Bank Management:** A blood bank can `list` *its own* requests by querying `bloodRequests` where `bloodBankId == request.auth.uid`. The rule will grant `read` permission if `resource.data.bloodBankId == request.auth.uid`, making the query secure and compliant with QAPs.\n    2.  **Donor Browsing:** Donors need to `list` *active* blood requests. The rule will allow `read` on `bloodRequests` documents where `status == 'active'` for any authenticated user. The client-side application will then apply additional filtering (e.g., by location, blood type), but the security rule ensures that only 'active' requests are accessible for browsing by donors, fulfilling QAPs as the rule itself is not filtering data, but defining what subset is accessible.\n*   **`Appointments` and `Donations`:** Both `donorId` and `bloodBankId` are denormalized fields. A user (donor or blood bank) can `list` their associated appointments or donations by querying these collections, filtering by `donorId == request.auth.uid` or `bloodBankId == request.auth.uid`. The rules will grant `read` access if `request.auth.uid` matches either field, guaranteeing QAP compliance as the rule authorizes access to relevant documents.\n*   **`BloodStock`:** As a subcollection of `bloodBanks`, `list` operations are secured by the path, allowing only the owning `bloodBankId` (derived from `request.auth.uid`) to list its own stock documents.\n\nThis architecture minimizes rule complexity, eliminates costly `get()` operations, and ensures that `list` operations are inherently secure by design rather than relying on server-side filtering after unauthorized data has been potentially accessed. The consistent use of `id` as the document identifier and descriptive wildcards further enhances clarity and debuggability."
+    "userProfiles/{userProfileId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Global user identity storage."
+    },
+    "donors/{donorId}": {
+      "schema": { "$ref": "#/entities/Donor" },
+      "description": "Public/Private donor details."
+    },
+    "bloodBanks/{bloodBankId}": {
+      "schema": { "$ref": "#/entities/BloodBank" },
+      "description": "Medical centers registry."
+    },
+    "bloodRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/BloodRequest" },
+      "description": "Urgent blood requests."
+    },
+    "appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Scheduling records."
+    }
   }
 }

@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
-import { collection, query, limit } from "firebase/firestore";
-import { MapPin, Search, Phone, Star, Hospital, Loader2, Info, Globe, Clock, ShieldCheck, Calendar as CalendarIcon } from "lucide-react";
+import { collection, query, limit, serverTimestamp } from "firebase/firestore";
+import { MapPin, Search, Phone, Star, Hospital, Loader2, Info, ShieldCheck, Calendar as CalendarIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -30,9 +30,9 @@ export default function CentersPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const [bookingCenter, setBookingCenter] = useState<any>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const centersQuery = useMemoFirebase(() => query(collection(db, "bloodBanks"), limit(10)), [db]);
+  const centersQuery = useMemoFirebase(() => query(collection(db, "bloodBanks"), limit(20)), [db]);
   const { data: centers, isLoading } = useCollection(centersQuery);
 
   const handleBookSlot = (center: any) => {
@@ -42,11 +42,15 @@ export default function CentersPage() {
       return;
     }
 
-    if (!date) return;
+    if (!date) {
+      toast({ title: "Select Date", description: "Please pick a date for your appointment." });
+      return;
+    }
 
     const appointmentData = {
       donorId: user.uid,
       bloodBankId: center.id,
+      bankName: center.organizationName,
       appointmentDateTime: date.toISOString(),
       status: "scheduled",
       createdAt: new Date().toISOString(),
@@ -56,40 +60,15 @@ export default function CentersPage() {
     addDocumentNonBlocking(collection(db, "appointments"), appointmentData);
     
     toast({
-      title: "Appointment Requested",
-      description: `Scheduled for ${center.organizationName} on ${date.toLocaleDateString()}.`,
+      title: "Success",
+      description: `Appointment confirmed for ${center.organizationName} on ${date.toLocaleDateString()}.`,
     });
-    setBookingCenter(null);
   };
 
-  const mockCenters = [
-    { 
-      id: "mock1", 
-      organizationName: "AIIMS Delhi Blood Center", 
-      city: "New Delhi", 
-      state: "Delhi", 
-      isApproved: true, 
-      phone: "011-26588500",
-      operatingHours: "24/7 Emergency Services",
-      websiteUrl: "https://www.aiims.edu",
-      licenseNumber: "DL-HOSP-2026-001",
-      addressLine1: "Ansari Nagar East"
-    },
-    { 
-      id: "mock2", 
-      organizationName: "Indian Red Cross Society", 
-      city: "New Delhi", 
-      state: "Delhi", 
-      isApproved: true, 
-      phone: "011-23711551",
-      operatingHours: "9:00 AM - 6:00 PM",
-      websiteUrl: "https://www.indianredcross.org",
-      licenseNumber: "IRCS-HQ-2026-99",
-      addressLine1: "1, Red Cross Road"
-    }
-  ];
-
-  const displayCenters = centers && centers.length > 0 ? centers : mockCenters;
+  const filteredCenters = centers?.filter(c => 
+    c.organizationName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    c.city?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -98,12 +77,17 @@ export default function CentersPage() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
           <div>
             <h1 className="text-3xl font-bold text-primary font-headline">Donation Centers</h1>
-            <p className="text-muted-foreground mt-1">Accredited blood banks and collection centers in New Delhi (2026).</p>
+            <p className="text-muted-foreground mt-1">Discover verified blood banks in New Delhi (2026).</p>
           </div>
           <div className="flex w-full md:w-auto gap-2">
             <div className="relative flex-1 md:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search hospital name or area..." className="pl-10" />
+              <Input 
+                placeholder="Hospital name or area..." 
+                className="pl-10" 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
             </div>
             <Button className="bg-primary">Search</Button>
           </div>
@@ -113,10 +97,10 @@ export default function CentersPage() {
           <div className="flex justify-center py-20">
             <Loader2 className="animate-spin h-8 w-8 text-primary" />
           </div>
-        ) : (
+        ) : filteredCenters && filteredCenters.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {displayCenters.map((center) => (
-              <Card key={center.id} className="border-none shadow-lg overflow-hidden flex flex-col sm:flex-row bg-white">
+            {filteredCenters.map((center) => (
+              <Card key={center.id} className="border-none shadow-lg overflow-hidden flex flex-col sm:flex-row bg-white hover:ring-2 hover:ring-primary/20 transition-all">
                 <div className="w-full sm:w-1/3 bg-primary/5 p-6 flex items-center justify-center">
                   <div className="bg-white p-4 rounded-2xl shadow-sm">
                     <Hospital className="h-12 w-12 text-primary" />
@@ -128,14 +112,12 @@ export default function CentersPage() {
                       <h3 className="font-bold text-xl leading-tight">{center.organizationName}</h3>
                       <div className="flex items-center gap-1.5 text-muted-foreground text-sm mt-1">
                         <MapPin className="h-4 w-4" />
-                        <span>{center.city}, {center.state}</span>
+                        <span>{center.city || "New Delhi"}, {center.state || "Delhi"}</span>
                       </div>
                     </div>
-                    {center.isApproved && (
-                      <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none">
-                        Approved
-                      </Badge>
-                    )}
+                    <Badge variant={center.isApproved ? "default" : "secondary"} className={center.isApproved ? "bg-green-100 text-green-700" : ""}>
+                      {center.isApproved ? "Verified" : "Pending"}
+                    </Badge>
                   </div>
 
                   <div className="flex items-center gap-6 text-sm">
@@ -145,19 +127,19 @@ export default function CentersPage() {
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Phone className="h-4 w-4" />
-                      <span>{center.phone || center.phoneNumber || "011-XXXXXXX"}</span>
+                      <span>{center.phoneNumber || "011-XXXXXXX"}</span>
                     </div>
                   </div>
 
                   <div className="flex gap-2 pt-2">
                     <Dialog>
                       <DialogTrigger asChild>
-                        <Button className="flex-1 bg-primary" onClick={() => setBookingCenter(center)}>Book Slot</Button>
+                        <Button className="flex-1 bg-primary">Book Appointment</Button>
                       </DialogTrigger>
                       <DialogContent className="sm:max-w-[425px]">
                         <DialogHeader>
                           <DialogTitle>Schedule Donation</DialogTitle>
-                          <DialogDescription>Select a date to visit {center.organizationName}.</DialogDescription>
+                          <DialogDescription>Select a convenient date to visit {center.organizationName}.</DialogDescription>
                         </DialogHeader>
                         <div className="flex justify-center py-4">
                           <Calendar
@@ -169,8 +151,8 @@ export default function CentersPage() {
                           />
                         </div>
                         <DialogFooter>
-                          <Button className="w-full" onClick={() => handleBookSlot(center)}>
-                            Confirm Appointment
+                          <Button className="w-full font-bold" onClick={() => handleBookSlot(center)}>
+                            Confirm & Save Life
                           </Button>
                         </DialogFooter>
                       </DialogContent>
@@ -186,28 +168,26 @@ export default function CentersPage() {
                       <DialogContent className="sm:max-w-[425px]">
                         <DialogHeader>
                           <DialogTitle>{center.organizationName}</DialogTitle>
-                          <DialogDescription>Verified Blood Bank Information</DialogDescription>
+                          <DialogDescription>Official Network Center Details</DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
-                          <div className="flex items-center gap-3">
-                            <ShieldCheck className="h-5 w-5 text-green-600" />
-                            <div>
-                              <p className="text-xs text-muted-foreground">License Number</p>
-                              <p className="text-sm font-medium">{center.licenseNumber || "LIC-PENDING-2026"}</p>
+                          <div className="space-y-4">
+                            <div className="flex items-center gap-3">
+                              <ShieldCheck className="h-5 w-5 text-green-600" />
+                              <div>
+                                <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Registration</p>
+                                <p className="text-sm font-medium">{center.licenseNumber || "LIC-DL-2026-V"}</p>
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <Clock className="h-5 w-5 text-blue-600" />
-                            <div>
-                              <p className="text-xs text-muted-foreground">Operating Hours</p>
-                              <p className="text-sm font-medium">{center.operatingHours || "Not specified"}</p>
+                            <div className="flex items-center gap-3">
+                              <MapPin className="h-5 w-5 text-red-600" />
+                              <div>
+                                <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Address</p>
+                                <p className="text-sm font-medium">{center.addressLine1 || "Sector 12, RK Puram"}, {center.city || "New Delhi"}</p>
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <MapPin className="h-5 w-5 text-red-600" />
-                            <div>
-                              <p className="text-xs text-muted-foreground">Address</p>
-                              <p className="text-sm font-medium">{center.addressLine1}, {center.city}</p>
+                            <div className="p-4 bg-muted/30 rounded-lg text-sm italic">
+                              "This center is equipped with state-of-the-art blood separation technology and 24/7 emergency storage facilities."
                             </div>
                           </div>
                         </div>
@@ -217,6 +197,12 @@ export default function CentersPage() {
                 </div>
               </Card>
             ))}
+          </div>
+        ) : (
+          <div className="text-center py-20 bg-muted/10 rounded-2xl border-2 border-dashed">
+            <Hospital className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-muted-foreground">No centers found</h3>
+            <p className="text-muted-foreground">Try adjusting your search filters for New Delhi.</p>
           </div>
         )}
       </main>

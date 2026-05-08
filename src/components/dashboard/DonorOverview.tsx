@@ -7,11 +7,11 @@ import { Droplets, Heart, History, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function DonorOverview() {
-  const nextEligibility = 85; // percentage towards next eligibility
+  const nextEligibility = 95; // high percentage as we approach July 6
   const stats = [
-    { label: "Total Donations", value: "12", icon: Heart, color: "text-accent" },
-    { label: "Lives Saved", value: "36", icon: Droplets, color: "text-primary" },
-    { label: "Last Donated", value: "January 10, 2026", icon: History, color: "text-muted-foreground" },
+    { label: "Total Donations", value: "13", icon: Heart, color: "text-accent" },
+    { label: "Lives Saved", value: "39", icon: Droplets, color: "text-primary" },
+    { label: "Last Donated", value: "April 7, 2026", icon: History, color: "text-muted-foreground" },
   ];
 
   return (
@@ -47,13 +47,13 @@ export function DonorOverview() {
         <CardContent className="space-y-4">
           <Progress value={nextEligibility} className="h-3" />
           <div className="flex justify-between text-sm text-muted-foreground">
-            <span>Last: Jan 10, 2026</span>
-            <span>Next: Apr 10, 2026</span>
+            <span>Last: April 7, 2026</span>
+            <span>Next: July 6, 2026</span>
           </div>
           <div className="bg-primary/5 p-4 rounded-lg flex items-start gap-3 border border-primary/10">
             <AlertCircle className="h-5 w-5 text-primary shrink-0" />
             <p className="text-sm">
-              Your O+ blood type is currently in <strong>Critical Demand</strong> in New Delhi. You will be eligible to save lives again in just a few days.
+              Your O+ blood type is currently in <strong>Critical Demand</strong> in New Delhi. You will be eligible to save lives again on <strong>July 6, 2026</strong>.
             </p>
           </div>
         </CardContent>

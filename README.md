@@ -2,19 +2,13 @@
 
 A specialized life-saving blood donation platform connecting donors and medical centers in **Rohtak, Haryana**.
 
-## Features
+## 🚀 How to Push to GitHub
 
-- **Dynamic Dashboard**: Personalized greetings and impact tracking for Rohtak donors.
-- **Urgent Requests**: Real-time listing of blood shortages from verified regional hospitals.
-- **Smart Map**: Interactive 3D Tactical Grid and Live Google Maps view of Rohtak's medical network.
-- **AI Alerts**: GenAI-powered urgent shortage notification generator for administrators.
-- **Seamless Booking**: Secure appointment scheduling with automated verification.
+Follow these steps in your terminal to host your code on GitHub:
 
-## How to Push to GitHub
-
-1. Create a new repository on [GitHub](https://github.com/new).
-2. Open your terminal in this project's root folder.
-3. Run the following commands:
+1. **Create a new repo** on [GitHub](https://github.com/new) (e.g., `bloodlink-rohtak`).
+2. **Open the Terminal** in this project's root folder.
+3. **Run these commands**:
    ```bash
    git init
    git add .
@@ -24,15 +18,23 @@ A specialized life-saving blood donation platform connecting donors and medical 
    git push -u origin main
    ```
 
-## Deployment to Firebase App Hosting
+## 🌐 Deployment to Firebase
 
-1. Push your code to GitHub (see above).
-2. Go to the [Firebase Console](https://console.firebase.google.com/).
-3. Navigate to **App Hosting** and click **Get Started**.
-4. Connect your GitHub repository and follow the setup wizard.
-5. Firebase will automatically detect Next.js and deploy your application to a global URL.
+Once your code is on GitHub:
+1. Go to the [Firebase Console](https://console.firebase.google.com/).
+2. Navigate to **App Hosting** and click **Get Started**.
+3. Connect your GitHub repository.
+4. Firebase will automatically deploy your Next.js app to a live global URL.
 
-## Tech Stack
+## ✨ Features
+
+- **Dynamic Dashboard**: Personalized greetings and impact tracking for Rohtak donors.
+- **Urgent Requests**: Real-time listing of blood shortages from verified regional hospitals.
+- **Dual Map View**: Switch between a **Live Google Maps** view of Rohtak and a high-tech **3D Tactical Grid**.
+- **AI Alert Dispatcher**: GenAI-powered urgent shortage notification generator for administrators.
+- **Smart Appointments**: Secure appointment scheduling with role-based visibility.
+
+## 🛠 Tech Stack
 
 - **Framework**: Next.js 15 (App Router)
 - **Database**: Firebase Firestore

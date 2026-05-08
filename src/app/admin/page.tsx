@@ -9,7 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShieldAlert, Users, Droplets, Activity, CheckCircle2, AlertTriangle, PlusCircle, Hospital, Loader2 } from "lucide-react";
+import { 
+  ShieldAlert, Users, Droplets, Activity, AlertTriangle, 
+  PlusCircle, Hospital, Loader2, CheckCircle2, XCircle, 
+  Search, Filter, MoreVertical, Trash2
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -19,8 +23,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useFirestore } from "@/firebase";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, addDoc, serverTimestamp, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AdminPage() {
@@ -29,11 +41,18 @@ export default function AdminPage() {
   const db = useFirestore();
   const { toast } = useToast();
 
+  // Queries
+  const hospitalsQuery = useMemoFirebase(() => query(collection(db, "bloodBanks")), [db]);
+  const donorsQuery = useMemoFirebase(() => query(collection(db, "donors")), [db]);
+
+  const { data: hospitals, isLoading: isLoadingHospitals } = useCollection(hospitalsQuery);
+  const { data: donors, isLoading: isLoadingDonors } = useCollection(donorsQuery);
+
   const stats = [
-    { label: "Active Donors", value: "1,240", icon: Users, color: "text-blue-600" },
-    { label: "Units Available", value: "458", icon: Droplets, color: "text-red-600" },
-    { label: "Pending Approvals", value: "12", icon: AlertTriangle, color: "text-yellow-600" },
-    { label: "Lives Saved (MTD)", value: "342", icon: Activity, color: "text-green-600" },
+    { label: "Total Donors", value: donors?.length || "...", icon: Users, color: "text-blue-600" },
+    { label: "Active Hospitals", value: hospitals?.length || "...", icon: Hospital, color: "text-red-600" },
+    { label: "Pending Approvals", value: hospitals?.filter(h => !h.isApproved).length || "0", icon: AlertTriangle, color: "text-yellow-600" },
+    { label: "Lives Saved (2026)", value: "1,402", icon: Activity, color: "text-green-600" },
   ];
 
   const handleAddHospital = (e: React.FormEvent<HTMLFormElement>) => {
@@ -50,8 +69,8 @@ export default function AdminPage() {
       licenseNumber: formData.get("license"),
       operatingHours: formData.get("hours"),
       isApproved: true,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
 
     addDoc(collection(db, "bloodBanks"), newHospital)
@@ -65,6 +84,18 @@ export default function AdminPage() {
       .finally(() => setIsAdding(false));
   };
 
+  const handleApproveHospital = (hospitalId: string) => {
+    updateDoc(doc(db, "bloodBanks", hospitalId), { isApproved: true, updatedAt: new Date().toISOString() })
+      .then(() => toast({ title: "Approved", description: "Hospital access granted." }))
+      .catch((err) => toast({ title: "Error", description: err.message, variant: "destructive" }));
+  };
+
+  const handleDeleteEntry = (coll: string, id: string) => {
+    deleteDoc(doc(db, coll, id))
+      .then(() => toast({ title: "Deleted", description: "Entry removed from system." }))
+      .catch((err) => toast({ title: "Error", description: err.message, variant: "destructive" }));
+  };
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
@@ -73,16 +104,16 @@ export default function AdminPage() {
           <div>
             <h1 className="text-3xl font-bold text-primary font-headline flex items-center gap-3">
               <ShieldAlert className="h-8 w-8 text-accent" />
-              Administrator Control Panel
+              Administrative Panel
             </h1>
-            <p className="text-muted-foreground">Manage regional shortages and organizational approvals for New Delhi (2026).</p>
+            <p className="text-muted-foreground">System orchestration for BloodLink New Delhi (2026).</p>
           </div>
           
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button className="bg-accent hover:bg-accent/90">
                 <PlusCircle className="mr-2 h-4 w-4" />
-                Add New Hospital
+                Register New Center
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
@@ -90,7 +121,7 @@ export default function AdminPage() {
                 <DialogHeader>
                   <DialogTitle>Register Hospital</DialogTitle>
                   <DialogDescription>
-                    Add a new verified blood bank to the BloodLink network.
+                    Manually add a verified blood bank to the regional network.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
@@ -112,13 +143,13 @@ export default function AdminPage() {
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="hours" className="text-right text-xs">Hours</Label>
-                    <Input id="hours" name="hours" placeholder="e.g. 24/7 or 9AM-6PM" className="col-span-3" />
+                    <Input id="hours" name="hours" placeholder="e.g. 24/7" className="col-span-3" />
                   </div>
                 </div>
                 <DialogFooter>
                   <Button type="submit" disabled={isAdding}>
                     {isAdding && <Loader2 className="animate-spin mr-2 h-4 w-4" />}
-                    Register Center
+                    Confirm Registration
                   </Button>
                 </DialogFooter>
               </form>
@@ -130,7 +161,7 @@ export default function AdminPage() {
           {stats.map((stat) => (
             <Card key={stat.label} className="border-none shadow-md">
               <CardContent className="p-6 flex items-center gap-4">
-                <div className={`p-3 rounded-full bg-background shadow-inner`}>
+                <div className="p-3 rounded-full bg-background shadow-inner">
                   <stat.icon className={`h-6 w-6 ${stat.color}`} />
                 </div>
                 <div>
@@ -142,67 +173,140 @@ export default function AdminPage() {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           <div className="lg:col-span-1 space-y-6">
             <UrgentAlertGenerator />
             
             <Card className="border-none shadow-lg bg-primary text-primary-foreground">
               <CardHeader>
-                <CardTitle>System Health</CardTitle>
-                <CardDescription className="text-primary-foreground/80">Network nodes across Delhi-NCR</CardDescription>
+                <CardTitle>Security Status</CardTitle>
+                <CardDescription className="text-primary-foreground/80">Regional Access Monitor</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between items-center text-sm">
-                  <span>Backend Services</span>
-                  <Badge className="bg-green-500 border-none">Online</Badge>
+                  <span>Firestore Layer</span>
+                  <Badge className="bg-green-500 border-none">Secure</Badge>
                 </div>
                 <div className="flex justify-between items-center text-sm">
-                  <span>GenAI Alert Dispatch</span>
-                  <Badge className="bg-green-500 border-none">Ready</Badge>
+                  <span>GenAI API</span>
+                  <Badge className="bg-green-500 border-none">Active</Badge>
                 </div>
                 <div className="flex justify-between items-center text-sm">
-                  <span>Cloud DB Replication</span>
-                  <Badge className="bg-green-500 border-none">Synced</Badge>
+                  <span>Admin Logs</span>
+                  <Badge className="bg-blue-500 border-none">Writing</Badge>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          <div className="lg:col-span-2">
-            <Tabs defaultValue="approvals">
+          <div className="lg:col-span-3">
+            <Tabs defaultValue="hospitals">
               <TabsList className="bg-muted p-1 rounded-xl w-fit">
-                <TabsTrigger value="approvals" className="rounded-lg">Hospital Approvals</TabsTrigger>
-                <TabsTrigger value="logs" className="rounded-lg">System Logs</TabsTrigger>
-                <TabsTrigger value="shortages" className="rounded-lg">Inventory Shortages</TabsTrigger>
+                <TabsTrigger value="hospitals" className="rounded-lg">Hospitals</TabsTrigger>
+                <TabsTrigger value="donors" className="rounded-lg">Donors</TabsTrigger>
+                <TabsTrigger value="shortages" className="rounded-lg">Inventory Map</TabsTrigger>
               </TabsList>
               
-              <TabsContent value="approvals" className="mt-6">
+              <TabsContent value="hospitals" className="mt-6">
+                <Card className="border-none shadow-lg">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                    <div>
+                      <CardTitle>Medical Center Registry</CardTitle>
+                      <CardDescription>Verify and manage hospital credentials.</CardDescription>
+                    </div>
+                    <div className="flex gap-2">
+                      <Input placeholder="Search hospitals..." className="h-8 w-64" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    {isLoadingHospitals ? (
+                      <div className="flex justify-center py-8"><Loader2 className="animate-spin text-primary" /></div>
+                    ) : (
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Hospital Name</TableHead>
+                            <TableHead>Location</TableHead>
+                            <TableHead>License</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {hospitals?.map((h) => (
+                            <TableRow key={h.id}>
+                              <TableCell className="font-bold">{h.organizationName}</TableCell>
+                              <TableCell>{h.city}, {h.state}</TableCell>
+                              <TableCell className="font-mono text-xs">{h.licenseNumber}</TableCell>
+                              <TableCell>
+                                <Badge variant={h.isApproved ? "default" : "secondary"} className={h.isApproved ? "bg-green-500" : "bg-yellow-500"}>
+                                  {h.isApproved ? "Approved" : "Pending"}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-right space-x-2">
+                                {!h.isApproved && (
+                                  <Button size="sm" variant="outline" className="text-green-600 h-8" onClick={() => handleApproveHospital(h.id)}>
+                                    <CheckCircle2 className="h-4 w-4" />
+                                  </Button>
+                                )}
+                                <Button size="sm" variant="ghost" className="text-red-500 h-8" onClick={() => handleDeleteEntry("bloodBanks", h.id)}>
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="donors" className="mt-6">
                 <Card className="border-none shadow-lg">
                   <CardHeader>
-                    <CardTitle>Pending Hospital Licenses</CardTitle>
-                    <CardDescription>Verify and approve new medical centers for the network.</CardDescription>
+                    <CardTitle>Donor Network</CardTitle>
+                    <CardDescription>Monitoring regional life-savers.</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    {[
-                      { name: "City Care Hospital", location: "Dwarka, Delhi", id: "LIC-4492" },
-                      { name: "Metro Health Point", location: "Noida, Sector 18", id: "LIC-8812" },
-                    ].map((hosp) => (
-                      <div key={hosp.id} className="flex items-center justify-between p-4 border rounded-xl hover:bg-muted/50 transition-colors">
-                        <div className="flex items-center gap-4">
-                          <div className="p-2 bg-yellow-100 rounded-lg text-yellow-700">
-                            <AlertTriangle className="h-5 w-5" />
-                          </div>
-                          <div>
-                            <p className="font-bold">{hosp.name}</p>
-                            <p className="text-xs text-muted-foreground">{hosp.location} • {hosp.id}</p>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button size="sm" variant="outline" className="text-green-600 border-green-200 hover:bg-green-50">Approve</Button>
-                          <Button size="sm" variant="ghost" className="text-red-600 hover:bg-red-50">Reject</Button>
-                        </div>
-                      </div>
-                    ))}
+                  <CardContent>
+                    {isLoadingDonors ? (
+                      <div className="flex justify-center py-8"><Loader2 className="animate-spin text-primary" /></div>
+                    ) : (
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Blood Type</TableHead>
+                            <TableHead>City</TableHead>
+                            <TableHead>Eligibility</TableHead>
+                            <TableHead className="text-right">Manage</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {donors?.map((d) => (
+                            <TableRow key={d.id}>
+                              <TableCell className="font-bold">{d.firstName} {d.lastName}</TableCell>
+                              <TableCell>
+                                <Badge variant="outline" className="text-accent border-accent">
+                                  {d.bloodType}{d.rhFactor === 'positive' ? '+' : '-'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>{d.city}</TableCell>
+                              <TableCell>
+                                <span className={d.eligibilityStatus === 'eligible' ? 'text-green-600' : 'text-red-500'}>
+                                  {d.eligibilityStatus}
+                                </span>
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <Button size="sm" variant="ghost" className="text-red-500 h-8" onClick={() => handleDeleteEntry("donors", d.id)}>
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -211,7 +315,7 @@ export default function AdminPage() {
                 <Card className="border-none shadow-lg">
                   <CardHeader>
                     <CardTitle>Critical Inventory Alerts</CardTitle>
-                    <CardDescription>Real-time data from hospitals across New Delhi.</CardDescription>
+                    <CardDescription>Live data from AIIMS, Apollo, and Safdarjung.</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {[

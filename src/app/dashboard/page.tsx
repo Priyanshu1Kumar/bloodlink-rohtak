@@ -44,7 +44,7 @@ export default function Dashboard() {
       <main className="flex-1 container mx-auto px-4 py-8">
         <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-primary font-headline">Namaste, Marcus!</h1>
+            <h1 className="text-3xl font-bold text-primary font-headline">Namaste, Priyanshu!</h1>
             <div className="flex items-center gap-1.5 text-muted-foreground mt-1">
               <MapPin className="h-4 w-4" />
               <span className="text-sm">Bengaluru, Karnataka • O+ Blood Type</span>

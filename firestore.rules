@@ -16,53 +16,30 @@ service cloud.firestore {
      * - /appointments/{id}: Shared documents between a specific Donor and Blood Bank.
      * - /donations/{id}: Historical records, primarily managed by Blood Banks.
      * - /bloodBanks/{uid}/bloodStock/{id}: Sub-inventory strictly private to the organization.
-     *
-     * KEY SECURITY DECISIONS
-     * 1. Path-based Ownership: Profile documents use the Firebase Auth UID as the document ID.
-     * 2. Denormalization for Authorization: Essential UIDs (donorId, bloodBankId) are copied 
-     *    directly onto relational documents (Appointments, Requests) to allow O(1) authorization.
-     * 3. Structural Segregation: User-specific data is kept separate from transactional data 
-     *    to simplify list operations and avoid complex filter-based rules.
-     * 4. Relational Integrity: On creation of relational documents, rules enforce that the 
-     *    creator's UID matches the corresponding ID field in the data.
      */
 
     // --- HELPER FUNCTIONS ---
 
-    /** Checks if the user is authenticated. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** Checks if the user's UID matches a specific ID (path-based or field-based). */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** Validates ownership of an existing document using a field on the resource. */
     function isDocumentOwner(ownerIdField) {
       return isSignedIn() && request.auth.uid == ownerIdField;
     }
 
-    /** Checks for existence and ownership for state-changing operations (Update/Delete). */
     function isExistingOwner(userId) {
       return resource != null && isOwner(userId);
     }
-
-    // The `isParticipant` function was removed because it was identified as an "unused function"
-    // by the firebaserules API. Furthermore, its internal use of `request.auth.uid` within its
-    // conditional logic was flagged as an "Invalid variable name: request".
-    // The functionality it would have provided is already handled by direct checks or combinations
-    // of `isDocumentOwner` in the relevant rules.
 
     // --- COLLECTION RULES ---
 
     /**
      * @description Core user profile management. Restricted to the authenticated owner.
-     * @path /userProfiles/{userProfileId}
-     * @allow (get) If auth.uid == userProfileId.
-     * @deny (list) If auth.uid != userProfileId.
-     * @principle Path-based ownership for private profile data.
      */
     match /userProfiles/{userProfileId} {
       allow get, list: if isOwner(userProfileId);
@@ -73,10 +50,6 @@ service cloud.firestore {
 
     /**
      * @description Specific donor profile details. Restricted to the authenticated donor.
-     * @path /donors/{donorId}
-     * @allow (create) If auth.uid matches both donorId and internal userProfileId.
-     * @deny (update) If user attempts to change the internal ID or userProfileId.
-     * @principle Relational integrity and path-based ownership.
      */
     match /donors/{donorId} {
       allow get, list: if isOwner(donorId);
@@ -86,25 +59,15 @@ service cloud.firestore {
     }
 
     /**
-     * @description Blood Bank organizational details. Restricted to the owner.
-     * @path /bloodBanks/{bloodBankId}
-     * @allow (get) If auth.uid == bloodBankId.
-     * @deny (create) If auth.uid != bloodBankId.
-     * @principle Enforces that organization profiles are strictly managed by the authenticated entity.
+     * @description Blood Bank organizational details. 
+     * Public read allowed for discovery; writes restricted to owner.
      */
     match /bloodBanks/{bloodBankId} {
-      allow get, list: if isOwner(bloodBankId);
+      allow get, list: if true; // Allow public discovery of hospitals
       allow create: if isOwner(bloodBankId) && request.resource.data.id == bloodBankId;
       allow update: if isExistingOwner(bloodBankId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(bloodBankId);
 
-      /**
-       * @description Inventory tracking for blood types. Private to the parent Blood Bank.
-       * @path /bloodBanks/{bloodBankId}/bloodStock/{bloodStockId}
-       * @allow (list) If auth.uid matches the parent bloodBankId.
-       * @deny (create) If internal bloodBankId field does not match the path.
-       * @principle Subcollection security via path wildcard inheritance.
-       */
       match /bloodStock/{bloodStockId} {
         allow get, list: if isOwner(bloodBankId);
         allow create: if isOwner(bloodBankId) && request.resource.data.bloodBankId == bloodBankId;
@@ -115,13 +78,9 @@ service cloud.firestore {
 
     /**
      * @description Publicly visible blood requests. Read by any user; written by owner bank.
-     * @path /bloodRequests/{bloodRequestId}
-     * @allow (list) If signed in (Donors searching or Banks managing).
-     * @deny (update) If auth.uid != resource.data.bloodBankId.
-     * @principle Public read with owner-only writes using denormalized ownership fields.
      */
     match /bloodRequests/{bloodRequestId} {
-      allow get, list: if isSignedIn();
+      allow get, list: if true; // Allow public visibility of urgent needs
       allow create: if isSignedIn() && request.resource.data.bloodBankId == request.auth.uid;
       allow update: if resource != null && isDocumentOwner(resource.data.bloodBankId) && request.resource.data.bloodBankId == resource.data.bloodBankId;
       allow delete: if resource != null && isDocumentOwner(resource.data.bloodBankId);
@@ -129,10 +88,6 @@ service cloud.firestore {
 
     /**
      * @description Scheduled appointments. Shared between the Donor and the Blood Bank.
-     * @path /appointments/{appointmentId}
-     * @allow (get) If auth.uid is either donorId or bloodBankId.
-     * @deny (create) If auth.uid does not match either participant ID.
-     * @principle Collaborative access via multi-party UID denormalization.
      */
     match /appointments/{appointmentId} {
       allow get, list: if isSignedIn() && (isDocumentOwner(resource.data.donorId) || isDocumentOwner(resource.data.bloodBankId));
@@ -143,10 +98,6 @@ service cloud.firestore {
 
     /**
      * @description Historical donation records. Managed by Blood Banks; read-only for Donors.
-     * @path /donations/{donationId}
-     * @allow (get) If auth.uid matches donorId (to see history) or bloodBankId (to manage).
-     * @deny (create) If auth.uid != bloodBankId.
-     * @principle Role-based logic where writes are restricted to organizations but visibility is shared.
      */
     match /donations/{donationId} {
       allow get, list: if isSignedIn() && (isDocumentOwner(resource.data.donorId) || isDocumentOwner(resource.data.bloodBankId));
@@ -154,6 +105,5 @@ service cloud.firestore {
       allow update: if resource != null && isDocumentOwner(resource.data.bloodBankId) && request.resource.data.bloodBankId == resource.data.bloodBankId;
       allow delete: if resource != null && isDocumentOwner(resource.data.bloodBankId);
     }
-
   }
 }

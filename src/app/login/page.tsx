@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -9,11 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Droplets, Heart, Hospital, Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
+import { Droplets, Heart, Hospital, Mail, Lock, ArrowRight, Loader2, User } from "lucide-react";
 import { useAuth, useFirestore } from "@/firebase";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -54,7 +54,15 @@ export default function LoginPage() {
             eligibilityStatus: "eligible",
             isAvailableForAlerts: true,
             bloodType: "O+", // Default
-            rhFactor: "positive"
+            rhFactor: "positive",
+            phoneNumber: "",
+            addressLine1: "",
+            city: "New Delhi",
+            state: "Delhi",
+            postalCode: "",
+            country: "India",
+            latitude: 28.6139,
+            longitude: 77.2090
           });
         } else {
           await setDoc(doc(db, "bloodBanks", user.uid), {
@@ -62,7 +70,18 @@ export default function LoginPage() {
             userProfileId: user.uid,
             organizationName: name,
             isApproved: false,
-            licenseNumber: "PENDING"
+            licenseNumber: "PENDING",
+            contactPersonName: name,
+            contactPersonEmail: email,
+            contactPersonPhone: "",
+            phoneNumber: "",
+            addressLine1: "",
+            city: "New Delhi",
+            state: "Delhi",
+            postalCode: "",
+            country: "India",
+            latitude: 28.6139,
+            longitude: 77.2090
           });
         }
 

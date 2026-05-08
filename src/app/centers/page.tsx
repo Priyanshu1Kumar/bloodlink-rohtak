@@ -24,6 +24,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function CentersPage() {
   const db = useFirestore();

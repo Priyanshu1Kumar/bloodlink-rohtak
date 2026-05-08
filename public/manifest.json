@@ -1,0 +1,30 @@
+
+{
+  "name": "BloodLink India",
+  "short_name": "BloodLink",
+  "description": "Connecting blood donors with life-saving centers across India. Every drop counts.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFEDD5",
+  "theme_color": "#98441B",
+  "icons": [
+    {
+      "src": "https://picsum.photos/seed/blood-pwa-1/192/192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://picsum.photos/seed/blood-pwa-1/512/512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://picsum.photos/seed/blood-pwa-1/512/512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

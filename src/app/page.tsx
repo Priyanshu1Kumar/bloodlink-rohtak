@@ -19,6 +19,9 @@ export default function Home() {
           <Link className="text-sm font-medium hover:text-primary transition-colors mt-2" href="#features">
             Features
           </Link>
+          <Link className="text-sm font-medium hover:text-primary transition-colors mt-2" href="/about">
+            About
+          </Link>
           <Link className="text-sm font-medium hover:text-primary transition-colors mt-2" href="/dashboard">
             Dashboard
           </Link>
@@ -120,7 +123,7 @@ export default function Home() {
             <div>
               <h4 className="font-bold mb-4">Company</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link href="#">About Us</Link></li>
+                <li><Link href="/about">About Us</Link></li>
                 <li><Link href="#">Contact</Link></li>
                 <li><Link href="#">Privacy</Link></li>
               </ul>

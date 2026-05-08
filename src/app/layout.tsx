@@ -4,8 +4,8 @@ import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'BloodLink | Life-Saving Connections',
-  description: 'Connecting blood donors with centers in critical need across India. Save a life today.',
+  title: 'BloodLink | Life-Saving Connections India',
+  description: 'Connecting blood donors with centers in critical need across Bengaluru, Mumbai, Delhi and beyond. Save a life today.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,

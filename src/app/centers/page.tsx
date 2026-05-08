@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -8,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { RohtakNetworkMap } from "@/components/maps/RohtakNetworkMap";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, limit } from "firebase/firestore";
-import { MapPin, Search, Phone, Star, Hospital, Loader2, Info, ShieldCheck, Map as MapIcon } from "lucide-react";
+import { MapPin, Search, Phone, Star, Hospital, Loader2, Info, ShieldCheck, Map as MapIcon, Navigation } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -68,7 +69,7 @@ export default function CentersPage() {
 
   const filteredCenters = centers?.filter(c => 
     c.organizationName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.city?.toLowerCase().includes(searchQuery.toLowerCase())
+    c.sector?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -94,7 +95,7 @@ export default function CentersPage() {
               <Button 
                 variant={view === "list" ? "default" : "ghost"} 
                 size="sm" 
-                className="rounded-lg flex-1"
+                className="rounded-lg flex-1 font-bold"
                 onClick={() => setView("list")}
               >
                 List
@@ -102,7 +103,7 @@ export default function CentersPage() {
               <Button 
                 variant={view === "map" ? "default" : "ghost"} 
                 size="sm" 
-                className="rounded-lg flex-1"
+                className="rounded-lg flex-1 font-bold"
                 onClick={() => setView("map")}
               >
                 <MapIcon className="h-4 w-4 mr-1" /> Map
@@ -112,30 +113,25 @@ export default function CentersPage() {
         </header>
 
         {view === "map" ? (
-          <div className="space-y-6">
+          <div className="space-y-8 animate-in fade-in duration-500">
             <RohtakNetworkMap />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="p-4 flex items-center gap-4 bg-white border-none shadow-md">
-                <div className="bg-primary/10 p-2 rounded-lg text-primary font-bold">A</div>
-                <div className="text-xs">
-                  <p className="font-bold">Model Town</p>
-                  <p className="text-muted-foreground">2 Active Centers</p>
-                </div>
-              </Card>
-              <Card className="p-4 flex items-center gap-4 bg-white border-none shadow-md">
-                <div className="bg-accent/10 p-2 rounded-lg text-accent font-bold">B</div>
-                <div className="text-xs">
-                  <p className="font-bold">Medical Enclave</p>
-                  <p className="text-muted-foreground">PGIMS Hub</p>
-                </div>
-              </Card>
-              <Card className="p-4 flex items-center gap-4 bg-white border-none shadow-md">
-                <div className="bg-blue-100 p-2 rounded-lg text-blue-600 font-bold">C</div>
-                <div className="text-xs">
-                  <p className="font-bold">Sector 1</p>
-                  <p className="text-muted-foreground">Noble Heart Node</p>
-                </div>
-              </Card>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
+                { name: "Model Town", status: "2 Active Centers", color: "text-primary", icon: Navigation },
+                { name: "PGIMS Enclave", status: "Critical Hub", color: "text-accent", icon: Hospital },
+                { name: "Sector 1", status: "Noble Node", color: "text-blue-600", icon: ShieldCheck }
+              ].map((loc, i) => (
+                <Card key={i} className="p-6 flex items-center gap-4 bg-white border-none shadow-xl hover:translate-y-[-4px] transition-transform">
+                  <div className={cn("p-4 rounded-2xl bg-muted/30", loc.color)}>
+                    <loc.icon className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-0.5">District Sector</p>
+                    <p className="font-bold text-lg">{loc.name}</p>
+                    <p className="text-xs text-muted-foreground">{loc.status}</p>
+                  </div>
+                </Card>
+              ))}
             </div>
           </div>
         ) : (
@@ -147,58 +143,58 @@ export default function CentersPage() {
             ) : filteredCenters && filteredCenters.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredCenters.map((center) => (
-                  <Card key={center.id} className="border-none shadow-lg overflow-hidden flex flex-col sm:flex-row bg-white hover:ring-2 hover:ring-primary/20 transition-all">
-                    <div className="w-full sm:w-1/3 bg-primary/5 p-6 flex items-center justify-center">
-                      <div className="bg-white p-4 rounded-2xl shadow-sm text-primary">
-                        <Hospital className="h-12 w-12" />
+                  <Card key={center.id} className="border-none shadow-lg overflow-hidden flex flex-col sm:flex-row bg-white hover:ring-2 hover:ring-primary/20 transition-all group">
+                    <div className="w-full sm:w-1/3 bg-primary/5 p-6 flex items-center justify-center transition-colors group-hover:bg-primary/10">
+                      <div className="bg-white p-5 rounded-[2rem] shadow-md text-primary group-hover:scale-110 transition-transform">
+                        <Hospital className="h-10 w-10" />
                       </div>
                     </div>
                     <div className="flex-1 p-6 space-y-4">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h3 className="font-bold text-xl leading-tight">{center.organizationName}</h3>
+                          <h3 className="font-bold text-xl leading-tight text-primary">{center.organizationName}</h3>
                           <div className="flex items-center gap-1.5 text-muted-foreground text-sm mt-1">
-                            <MapPin className="h-4 w-4" />
-                            <span>{center.city || "Rohtak"}, Haryana</span>
+                            <MapPin className="h-4 w-4 text-accent" />
+                            <span>{center.sector || "Rohtak Central"}, Haryana</span>
                           </div>
                         </div>
-                        <Badge variant="secondary" className={center.isApproved ? "bg-green-100 text-green-700" : ""}>
+                        <Badge variant="secondary" className={center.isApproved ? "bg-green-100 text-green-700 font-bold" : "font-bold"}>
                           {center.isApproved ? "Verified" : "Pending"}
                         </Badge>
                       </div>
 
-                      <div className="flex items-center gap-6 text-sm">
-                        <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-6 text-sm border-y py-3 border-dashed">
+                        <div className="flex items-center gap-1.5">
                           <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
                           <span className="font-bold">4.9</span>
                         </div>
-                        <div className="flex items-center gap-1 text-muted-foreground">
+                        <div className="flex items-center gap-1.5 text-muted-foreground">
                           <Phone className="h-4 w-4" />
-                          <span>{center.phoneNumber || "01262-XXXXXX"}</span>
+                          <span className="font-medium">{center.phoneNumber || "01262-XXXXXX"}</span>
                         </div>
                       </div>
 
-                      <div className="flex gap-2 pt-2">
+                      <div className="flex gap-3 pt-2">
                         <Dialog>
                           <DialogTrigger asChild>
-                            <Button className="flex-1 bg-primary">Book Appointment</Button>
+                            <Button className="flex-1 bg-primary font-bold shadow-lg shadow-primary/20">Book Slot</Button>
                           </DialogTrigger>
-                          <DialogContent>
+                          <DialogContent className="rounded-[2rem]">
                             <DialogHeader>
-                              <DialogTitle>Schedule Donation</DialogTitle>
-                              <DialogDescription>Select a convenient date to visit {center.organizationName} in Rohtak.</DialogDescription>
+                              <DialogTitle className="text-2xl font-headline text-primary">Schedule Donation</DialogTitle>
+                              <DialogDescription className="font-medium">Pick a date to visit the {center.organizationName} facility in Rohtak.</DialogDescription>
                             </DialogHeader>
                             <div className="flex justify-center py-4">
                               <Calendar
                                 mode="single"
                                 selected={date}
                                 onSelect={setDate}
-                                className="rounded-md border"
+                                className="rounded-2xl border bg-white shadow-sm"
                                 disabled={(date) => date < new Date()}
                               />
                             </div>
                             <DialogFooter>
-                              <Button className="w-full font-bold" onClick={() => handleBookSlot(center)}>
+                              <Button className="w-full font-bold h-12 rounded-xl text-lg bg-accent hover:bg-accent/90" onClick={() => handleBookSlot(center)}>
                                 Confirm Appointment
                               </Button>
                             </DialogFooter>
@@ -207,33 +203,38 @@ export default function CentersPage() {
 
                         <Dialog>
                           <DialogTrigger asChild>
-                            <Button variant="outline" className="flex-1">
+                            <Button variant="outline" className="flex-1 font-bold border-primary text-primary">
                               <Info className="mr-2 h-4 w-4" />
                               Details
                             </Button>
                           </DialogTrigger>
-                          <DialogContent>
+                          <DialogContent className="rounded-[2rem]">
                             <DialogHeader>
-                              <DialogTitle>{center.organizationName}</DialogTitle>
-                              <DialogDescription>Haryana Regional Network Node</DialogDescription>
+                              <DialogTitle className="text-2xl text-primary">{center.organizationName}</DialogTitle>
+                              <DialogDescription className="font-bold text-accent uppercase tracking-widest text-[10px]">Rohtak Regional Node</DialogDescription>
                             </DialogHeader>
-                            <div className="space-y-4 py-4">
-                              <div className="flex items-center gap-3">
-                                <ShieldCheck className="h-5 w-5 text-green-600" />
-                                <div>
-                                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Registration</p>
-                                  <p className="text-sm font-medium">{center.licenseNumber || "HR-ROH-2026-X"}</p>
+                            <div className="space-y-6 py-6">
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="p-4 bg-muted/50 rounded-2xl flex items-center gap-3">
+                                  <ShieldCheck className="h-5 w-5 text-green-600" />
+                                  <div className="text-[10px]">
+                                    <p className="font-bold text-muted-foreground uppercase">License</p>
+                                    <p className="font-bold">{center.licenseNumber || "HR-ROH-2026-X"}</p>
+                                  </div>
+                                </div>
+                                <div className="p-4 bg-muted/50 rounded-2xl flex items-center gap-3">
+                                  <Navigation className="h-5 w-5 text-blue-600" />
+                                  <div className="text-[10px]">
+                                    <p className="font-bold text-muted-foreground uppercase">Sector</p>
+                                    <p className="font-bold">{center.sector || "Rohtak Core"}</p>
+                                  </div>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-3">
-                                <MapPin className="h-5 w-5 text-red-600" />
-                                <div>
-                                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Address</p>
-                                  <p className="text-sm font-medium">{center.city}, Rohtak Regional District</p>
+                              <div className="space-y-2">
+                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">About this Facility</p>
+                                <div className="p-6 bg-primary/5 rounded-[2rem] border border-primary/10 text-sm italic leading-relaxed text-primary">
+                                  "This specialized Rohtak center acts as a primary supply node for PGIMS emergency wards and surrounding trauma clinics. Your contribution here directly supports critical surgeries in Haryana."
                                 </div>
-                              </div>
-                              <div className="p-4 bg-primary/5 rounded-xl border border-primary/10 text-xs italic">
-                                "This Rohtak center supports critical emergency supply chains for PGIMS and surrounding trauma centers."
                               </div>
                             </div>
                           </DialogContent>
@@ -244,10 +245,11 @@ export default function CentersPage() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-20 bg-muted/20 rounded-3xl border-2 border-dashed">
-                <Hospital className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                <h3 className="text-xl font-bold">No centers found</h3>
-                <p className="text-muted-foreground">Try adjusting your search or use the Seed Data tool in Admin.</p>
+              <div className="text-center py-24 bg-white rounded-[3rem] border-4 border-dashed border-muted shadow-inner">
+                <Hospital className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
+                <h3 className="text-2xl font-bold text-muted-foreground">No centers active in this view</h3>
+                <p className="text-muted-foreground mt-2 max-w-xs mx-auto">Try refreshing your search or explore the Rohtak District Grid map.</p>
+                <Button variant="link" className="mt-4 text-accent font-bold" onClick={() => setSearchQuery("")}>Clear Filters</Button>
               </div>
             )}
           </>

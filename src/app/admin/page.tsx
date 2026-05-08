@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { 
   ShieldAlert, Users, Hospital, Loader2, Trash2,
-  Lock, PlusCircle, Activity, AlertTriangle, Database, MapPin
+  Lock, PlusCircle, Activity, AlertTriangle, Database, MapPin, Building2
 } from "lucide-react";
 import {
   Dialog,
@@ -160,33 +160,37 @@ export default function AdminPage() {
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-accent hover:bg-accent/90 flex-1 md:flex-none">
+                <Button className="bg-accent hover:bg-accent/90 flex-1 md:flex-none shadow-lg shadow-accent/20">
                   <PlusCircle className="mr-2 h-4 w-4" />
-                  Add Hospital
+                  Register Hospital
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="rounded-[2rem]">
                 <form onSubmit={handleAddHospital}>
                   <DialogHeader>
-                    <DialogTitle>Register New Medical Node</DialogTitle>
-                    <DialogDescription>Add a verified hospital to the Rohtak regional grid.</DialogDescription>
+                    <div className="flex items-center gap-2 text-accent mb-1">
+                      <Building2 className="h-5 w-5" />
+                      <span className="text-[10px] font-bold uppercase tracking-widest">Medical Verification</span>
+                    </div>
+                    <DialogTitle className="text-2xl text-primary font-headline">Add New Medical Node</DialogTitle>
+                    <DialogDescription className="font-medium italic">Manually authorize a verified medical facility for the Rohtak grid.</DialogDescription>
                   </DialogHeader>
-                  <div className="grid gap-4 py-4">
+                  <div className="grid gap-4 py-6">
                     <div className="space-y-2">
-                      <Label htmlFor="orgName">Hospital Name</Label>
-                      <Input id="orgName" name="orgName" placeholder="e.g. Haryana Multispeciality" required />
+                      <Label htmlFor="orgName" className="font-bold">Hospital/Center Name</Label>
+                      <Input id="orgName" name="orgName" placeholder="e.g. Haryana Multispeciality" className="rounded-xl" required />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="sector">Sector / Area</Label>
-                      <Input id="sector" name="sector" placeholder="e.g. Model Town" required />
+                      <Label htmlFor="sector" className="font-bold">Sector / Local Area</Label>
+                      <Input id="sector" name="sector" placeholder="e.g. Model Town" className="rounded-xl" required />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="license">License ID</Label>
-                      <Input id="license" name="license" placeholder="LIC-HR-2026-X" required />
+                      <Label htmlFor="license" className="font-bold">Verified License ID</Label>
+                      <Input id="license" name="license" placeholder="LIC-HR-2026-X" className="rounded-xl" required />
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button type="submit" disabled={isAdding} className="w-full">
+                    <Button type="submit" disabled={isAdding} className="w-full h-12 rounded-xl text-lg font-bold bg-primary">
                       {isAdding && <Loader2 className="animate-spin mr-2 h-4 w-4" />}
                       Authorize Center
                     </Button>
@@ -199,7 +203,7 @@ export default function AdminPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           {stats.map((stat) => (
-            <Card key={stat.label} className="border-none shadow-sm bg-white p-6 flex items-center gap-4">
+            <Card key={stat.label} className="border-none shadow-sm bg-white p-6 flex items-center gap-4 hover:shadow-md transition-shadow">
               <div className={cn("p-3 rounded-xl bg-muted/30", stat.color)}>
                 <stat.icon className="h-6 w-6" />
               </div>
@@ -214,11 +218,14 @@ export default function AdminPage() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           <div className="lg:col-span-1">
             <UrgentAlertGenerator />
-            <div className="mt-6 p-6 bg-primary text-white rounded-2xl shadow-lg relative overflow-hidden">
-              <Activity className="absolute -right-4 -bottom-4 h-24 w-24 opacity-10" />
-              <h3 className="font-bold mb-2">Network Health</h3>
-              <p className="text-xs opacity-80 leading-relaxed">
-                Rohtak district is currently operating at optimal capacity. Monitor the "Pending Approvals" to maintain supply stability.
+            <div className="mt-6 p-6 bg-primary text-white rounded-[2rem] shadow-xl relative overflow-hidden group">
+              <Activity className="absolute -right-4 -bottom-4 h-24 w-24 opacity-10 group-hover:scale-110 transition-transform" />
+              <h3 className="font-bold mb-2 flex items-center gap-2">
+                <Navigation className="h-4 w-4" />
+                Network Health
+              </h3>
+              <p className="text-xs opacity-80 leading-relaxed font-medium">
+                Rohtak district is currently operating at optimal capacity. Verify all "Pending Approvals" within 24h to maintain supply stability.
               </p>
             </div>
           </div>
@@ -226,37 +233,37 @@ export default function AdminPage() {
           <div className="lg:col-span-3">
             <Tabs defaultValue="hospitals">
               <TabsList className="bg-muted p-1 rounded-xl w-fit">
-                <TabsTrigger value="hospitals" className="px-8 rounded-lg">Verified Hospitals</TabsTrigger>
-                <TabsTrigger value="donors" className="px-8 rounded-lg">Donor Network</TabsTrigger>
+                <TabsTrigger value="hospitals" className="px-8 rounded-lg font-bold">Verified Hospitals</TabsTrigger>
+                <TabsTrigger value="donors" className="px-8 rounded-lg font-bold">Donor Network</TabsTrigger>
               </TabsList>
               
               <TabsContent value="hospitals" className="mt-6">
-                <Card className="border-none shadow-lg bg-white overflow-hidden">
+                <Card className="border-none shadow-lg bg-white overflow-hidden rounded-[2rem]">
                   <Table>
                     <TableHeader className="bg-muted/50">
                       <TableRow>
-                        <TableHead>Hospital</TableHead>
-                        <TableHead>Sector</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                        <TableHead className="font-bold">Hospital</TableHead>
+                        <TableHead className="font-bold">Sector</TableHead>
+                        <TableHead className="font-bold">Status</TableHead>
+                        <TableHead className="text-right font-bold">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {isLoadingHospitals ? (
                         <TableRow><TableCell colSpan={4} className="text-center py-10"><Loader2 className="animate-spin mx-auto" /></TableCell></TableRow>
                       ) : hospitals?.map((h) => (
-                        <TableRow key={h.id}>
-                          <TableCell className="font-bold">{h.organizationName}</TableCell>
-                          <TableCell className="flex items-center gap-1.5 text-muted-foreground">
-                            <MapPin className="h-3 w-3" /> {h.sector || "Rohtak Central"}
+                        <TableRow key={h.id} className="hover:bg-muted/30">
+                          <TableCell className="font-bold text-primary">{h.organizationName}</TableCell>
+                          <TableCell className="flex items-center gap-1.5 text-muted-foreground text-xs">
+                            <MapPin className="h-3 w-3 text-accent" /> {h.sector || "Rohtak Central"}
                           </TableCell>
                           <TableCell>
-                            <Badge variant={h.isApproved ? "default" : "secondary"} className={h.isApproved ? "bg-green-500" : "bg-yellow-500"}>
+                            <Badge variant={h.isApproved ? "default" : "secondary"} className={cn("font-bold text-[10px]", h.isApproved ? "bg-green-500" : "bg-yellow-500")}>
                               {h.isApproved ? "Verified" : "Pending Approval"}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button size="sm" variant="ghost" className="text-red-500 hover:bg-red-50" onClick={() => deleteDoc(doc(db, "bloodBanks", h.id))}>
+                            <Button size="sm" variant="ghost" className="text-red-500 hover:bg-red-50 rounded-lg" onClick={() => deleteDoc(doc(db, "bloodBanks", h.id))}>
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </TableCell>
@@ -268,25 +275,25 @@ export default function AdminPage() {
               </TabsContent>
 
               <TabsContent value="donors" className="mt-6">
-                <Card className="border-none shadow-lg bg-white overflow-hidden">
+                <Card className="border-none shadow-lg bg-white overflow-hidden rounded-[2rem]">
                   <Table>
                     <TableHeader className="bg-muted/50">
                       <TableRow>
-                        <TableHead>Donor Profile</TableHead>
-                        <TableHead>Blood Group</TableHead>
-                        <TableHead>Area</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                        <TableHead className="font-bold">Donor Profile</TableHead>
+                        <TableHead className="font-bold">Blood Group</TableHead>
+                        <TableHead className="font-bold">Area</TableHead>
+                        <TableHead className="font-bold">Status</TableHead>
+                        <TableHead className="text-right font-bold">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {isLoadingDonors ? (
                         <TableRow><TableCell colSpan={5} className="text-center py-10"><Loader2 className="animate-spin mx-auto" /></TableCell></TableRow>
                       ) : donors?.map((d) => (
-                        <TableRow key={d.id}>
-                          <TableCell className="font-bold">{d.firstName} {d.lastName}</TableCell>
+                        <TableRow key={d.id} className="hover:bg-muted/30">
+                          <TableCell className="font-bold text-primary">{d.firstName} {d.lastName}</TableCell>
                           <TableCell>
-                            <Badge variant="outline" className="text-accent border-accent/20 font-bold bg-accent/5">
+                            <Badge variant="outline" className="text-accent border-accent/20 font-bold bg-accent/5 px-3">
                               {d.bloodType}{d.rhFactor === "positive" ? "+" : "-"}
                             </Badge>
                           </TableCell>
@@ -300,7 +307,7 @@ export default function AdminPage() {
                             </span>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button size="sm" variant="ghost" className="text-red-500 hover:bg-red-50" onClick={() => deleteDoc(doc(db, "donors", d.id))}>
+                            <Button size="sm" variant="ghost" className="text-red-500 hover:bg-red-50 rounded-lg" onClick={() => deleteDoc(doc(db, "donors", d.id))}>
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </TableCell>

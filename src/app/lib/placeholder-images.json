@@ -1,0 +1,29 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-blood-donation",
+      "description": "Heart shaped blood drop representing life and vitality",
+      "imageUrl": "https://picsum.photos/seed/blood1/1200/600",
+      "imageHint": "blood donation"
+    },
+    {
+      "id": "donor-happy",
+      "description": "A happy person after donating blood",
+      "imageUrl": "https://picsum.photos/seed/donor1/400/400",
+      "imageHint": "happy person"
+    },
+    {
+      "id": "blood-bank-lab",
+      "description": "A clean modern medical laboratory",
+      "imageUrl": "https://picsum.photos/seed/lab1/800/600",
+      "imageHint": "medical laboratory"
+    },
+    {
+      "id": "blood-storage",
+      "description": "Blood bags stored in a professional medical refrigerator",
+      "imageUrl": "https://picsum.photos/seed/storage1/800/600",
+      "imageHint": "blood bags"
+    }
+  ]
+}
